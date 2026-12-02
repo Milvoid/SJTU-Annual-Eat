@@ -1,36 +1,18 @@
-# 思源码 · 年度回顾
-
-一餐一饭，一年又一年。用校园卡消费记录，回看你在交大的日常。
+# 思源码年度报告
 
 ## 下载与打开
 
-到 [下载页面](https://github.com/Milvoid/SJTU-Annual-Eat/releases/) 选择与你电脑对应的版本。本仓库是 2026 迭代源码，尚未发布的版本需自行构建。
+1. 打开[下载页面](https://github.com/Milvoid/SJTU-Annual-Eat/releases/)，选择对应系统的文件。
+2. macOS 上，Apple 芯片选 arm64，Intel 芯片选 amd64。解压 ZIP，把应用拖入「应用程序」后打开。Windows 上双击 EXE。Linux 上给下载的文件添加执行权限后运行。
+3. 在自动打开的本地网页中按以下步骤操作。
 
-- **Mac**：Apple 芯片选 `macOS-arm64.zip`，Intel 芯片选 `macOS-amd64.zip`。解压后打开 `.app`，也可以先拖入「应用程序」。
-- **Windows**：下载 `windows-amd64.exe`，双击打开。
-- **Linux**：下载 `linux-amd64`，赋予可执行权限后运行。
+## 生成和保存报告
 
-程序会自动打开浏览器。Mac 首次打开如果被系统拦截，请先尝试打开一次，再到「系统设置 → 隐私与安全性 → 仍要打开」放行。
-
-## 三步，看见你的一年
-
-1. 点 **用 jAccount 登录**，在新标签页完成学校登录。
-2. 登录后会跳到网络信息中心（`net.sjtu.edu.cn`）。复制地址栏的**完整地址**，回到本页任意位置按 **⌘V / Ctrl+V**。也可以粘贴到输入框。
-3. 稍等片刻，报告就会出现在当前页面。向下滚动，回看这一年。
-
-默认查询今年 1 月 1 日至今。「自定义范围」可以调整日期。「详细信息」会显示操作状态；地址失效时，重新登录并复制新地址即可。
-
-报告上方可以 **下载报告**（单个 HTML 文件，无需联网也能打开）或 **导出原始数据**（JSON）。报告最后一页适合竖版截图留念。已有 JSON 文件可以从启动页下方的「导入已有数据」进入。
-
-结束后点 **完成 / 退出**，或直接关闭页面，程序会在空闲五分钟后自动退出。下载的报告可以继续独立查看。
-
-## 关于数据
-
-密码只输入在学校 jAccount 页面。消费记录只从学校服务读取，在本机内存中生成报告，不上传到本项目的服务器，也不默认保存 JSON。导出文件含个人消费记录，请自行保管。
-
-统计沿用原版口径：排除充值、电瓶车、游泳、核减、浴室、教材科、校医院及充电桩等记录；班车归并为「班车」并保留。早餐为 6–9 时、午餐为 11–14 时、晚餐为 17–19 时（不含结束整点），按消费笔数计次。时间均按北京时间。
-
-单年查询使用所选年份；导入或跨年查询使用有效记录最多的年份，同票取较新年份。跨年数据仍全部参与统计，月度图按月份汇总，与原版一致。
+1. 如需调整日期，先展开「时间范围」设置起止日期。
+2. 点击「登录 jAccount」，在学校页面完成登录。跳转到网络信息中心后，复制地址栏的完整地址。
+3. 回到本地页面，按 ⌘V 或 Ctrl+V。也可以展开「手动粘贴」，输入地址后点「生成报告」。
+4. 页面跳转后滚动阅读。在汇总页下方点「下载报告」保存离线 HTML，或点「导出原始数据」备份。离线 HTML 内含可导出的原始流水，请自行保管。分享汇总时请使用截图。
+5. 再次生成时打开程序，可在「导入已有数据」中选择备份文件。使用完毕后关闭网页。
 
 ## 开发与本地构建
 
@@ -52,13 +34,30 @@ chmod 600 credentials.local
 
 产物位于 `build/`：macOS arm64 / amd64 可执行文件、对应 `.app` 与 `.zip`、Windows amd64（GUI 子系统，不弹控制台）、Linux amd64。macOS 默认仅做本地 ad-hoc 签名，未公证。
 
-可选 Developer ID 签名与公证（需提前将公证账户配置为 notarytool keychain profile）：
+### 在签名人的 Mac 上签名与公证
+
+1. 将构建好的 ZIP 和 `scripts/sign-macos.sh` 交给签名人。在 Mac 上解压 ZIP，保留一份原始包。脚本会修改指定的应用。
+2. 安装 Xcode 命令行工具，将签名人自己的 Developer ID Application 证书及其私钥安装到登录钥匙串。用 `security find-identity -v -p codesigning` 查看签名身份。
+3. 设置下列环境变量。在终端按提示为钥匙串配置公证凭据，使用该团队的 Apple ID 与 App 专用密码。
 
 ```sh
-DEVELOPER_ID='Developer ID Application: …' NOTARY_PROFILE='你的 profile 名称' ./scripts/build.sh
+export BUNDLE_ID='<应用的 Bundle ID>'
+export TEAM_ID='<开发者团队 ID>'
+export SIGN_IDENTITY='<证书身份或 SHA-1 指纹>'
+export NOTARY_PROFILE='<本机钥匙串配置名>'
+xcrun notarytool store-credentials "$NOTARY_PROFILE" --apple-id '<签名人的 Apple ID>' --team-id "$TEAM_ID"
 ```
 
-启用时脚本依次执行 hardened runtime 签名、公证提交并等待、staple，再生成分发 ZIP。未设置时跳过公证。本项目不会自动上传到 GitHub 或发布 Release。
+4. 执行脚本，等待公证通过并附加票据。验证后重新打包已签名的应用分发。
+
+```sh
+app='./SJTU-Annual-Eat-macOS-arm64.app'
+bash ./sign-macos.sh "$app"
+spctl --assess --type execute --verbose=4 "$app"
+ditto -c -k --keepParent "$app" signed-app.zip
+```
+
+### 开发检查
 
 ```sh
 /usr/local/go/bin/go test ./...

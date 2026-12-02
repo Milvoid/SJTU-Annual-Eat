@@ -1,0 +1,154 @@
+{
+  "start": {
+    "title": "{year} 思源码年度报告",
+    "subtitle": "翻翻这一年在交大刷思源码攒下的账单。",
+    "login_button": "登录 jAccount",
+    "paste_hint_mac": "登录后会跳到网络信息中心页面，把地址栏里的链接复制下来。回到这里直接按 ⌘V 就好。",
+    "paste_hint_win": "登录后会跳到网络信息中心页面，把地址栏里的链接复制下来。回到这里直接按 Ctrl+V 就好。",
+    "paste_manual": "手动粘贴",
+    "paste_placeholder": "把复制的页面链接粘贴到这里",
+    "paste_submit": "生成报告",
+    "paste_error": "没在这串内容里找到登录信息，请复制登录后跳转页面的完整地址再试一次。",
+    "progress_auth": "正在确认登录状态",
+    "progress_fetch": "正在读取消费记录",
+    "progress_build": "正在整理你的年度报告",
+    "range_toggle": "时间范围",
+    "range_hint": "默认统计今年 1 月 1 日到今天的记录，也可以自选日期。",
+    "import_toggle": "导入已有数据",
+    "import_hint": "如果之前导出过备份文件，可以直接选它生成报告。",
+    "error_network": "连不上学校服务器，检查一下网络，或者先关掉代理试试。",
+    "error_expired": "登录状态已经过期了，重新登录一次就好。",
+    "retry_login": "重新登录",
+    "details": "详细信息",
+    "range_start": "开始日期",
+    "range_end": "结束日期",
+    "error_empty": "这段时间里没查到思源码消费，换个时间范围试试？"
+  },
+  "nav": {
+    "cover": "封面",
+    "year": "一年",
+    "day": "一天",
+    "place": "地方",
+    "moments": "时刻",
+    "summary": "汇总"
+  },
+  "cover": {
+    "title": "{year} 思源码年度报告",
+    "subtitle": "这一年在交大刷卡吃过的饭、赶过的路，都在这里了。",
+    "scroll_hint": "向下翻看"
+  },
+  "year": {
+    "eyebrow": "{year} 年，你在思源码一共花了",
+    "total": {
+      "under_1500": [
+        "看来你的正餐常在校外解决，偶尔才回食堂打个卡。",
+        "刷码次数不算多，大概常点外卖，或者偏爱去校外觅食。"
+      ],
+      "1500_to_5000": [
+        "很标准的交大日常，食堂和校外轮流接管你的一日三餐。",
+        "不高不低刚刚好，是常在校园里晃悠的熟悉节奏。"
+      ],
+      "over_5000": [
+        "实打实的校园常客，食堂和超市稳稳留住了你的一日三餐。",
+        "一年下来没少照顾学校生意，食堂阿姨大概都认得你了。"
+      ]
+    },
+    "peak": "{month} 月一共花了 {month_amount} 元，是这一年里刷码最勤快的一个月。",
+    "chart_label": "每月消费",
+    "chart_tooltip": "{month} 月 · ¥{amount}"
+  },
+  "day": {
+    "eyebrow": "日常节奏",
+    "title": "三餐与刷码时刻",
+    "breakfast": {
+      "zero": "6 到 9 点没留下一笔记录，早八大概全靠一口仙气吊着。",
+      "some": "这一年早起刷过 {breakfast} 次早餐，多半是赶早课顺路买的。",
+      "many": "吃了 {breakfast} 顿食堂早餐，在交大这作息算得上相当规律了。"
+    },
+    "lunch": {
+      "zero": "中午居然没在学校刷过码，午饭是都交给外卖了吗？",
+      "some": "中午在学校吃了 {lunch} 顿，下课顺路去食堂解决最省心。",
+      "many": "11 到 14 点刷了 {lunch} 次，下课直奔食堂已经是肌肉记忆。"
+    },
+    "dinner": {
+      "zero": "傍晚食堂没有你的记录，晚饭看来都留给校外或外卖了。",
+      "some": "傍晚刷过 {dinner} 次码，忙完下午的事去吃口热乎的。",
+      "many": "晚饭时段记下了 {dinner} 笔，天黑前先去食堂报到是你的常态。"
+    },
+    "peak_hour": {
+      "morning": "最常在 {hour} 点左右刷码，一天的精神气从早饭开始。",
+      "noon": "{hour} 点是你最常刷码的时刻，正好赶上食堂最热闹的饭点。",
+      "afternoon": "刷码高峰落在 {hour} 点，大概这会儿刚忙完白天的课和活。",
+      "late": "{hour} 点反而是你最常出没的时刻，夜宵或超市补给少不了。"
+    },
+    "labels": {
+      "breakfast": "早餐",
+      "lunch": "午餐",
+      "dinner": "晚餐",
+      "peak_hour": "常刷时刻"
+    },
+    "few_records": "今年刷码记录还不到十笔，凑不出作息规律，但每顿都算数。"
+  },
+  "place": {
+    "eyebrow": "常去的地方",
+    "title": "最常打照面的地方",
+    "badge_frequent": "最常光顾",
+    "badge_spent": "消费最多",
+    "frequent": "今年往{place}跑得最勤，去了 {count} 次，一共花掉 {amount} 元。",
+    "spent": "花钱最多的是{place}，{count} 次下来一共贡献了 {amount} 元。",
+    "same_place": "{place}包揽了你的次数和金额榜首，{count} 次一共花了 {amount} 元。",
+    "bus": "坐了 {count} 趟班车，一共花了 {amount} 元，这一年没少在路上奔波。",
+    "others": "其他",
+    "few_records": "去过的地方屈指可数，这份简短的清单就是今年的全部足迹了。",
+    "row_detail": "刷了 {count} 次，占全年开销的 {share}%"
+  },
+  "moments": {
+    "eyebrow": "年度时刻",
+    "title": "有意思的三个时刻",
+    "first": {
+      "label": "今年第一笔",
+      "line": "{date}，在{place}刷了 {amount} 元，这一年的账单从这里开篇。"
+    },
+    "max": {
+      "label": "单笔最高",
+      "small": "最高一笔定格在 {amount} 元，大概是哪天给自己加了点料。",
+      "big": "单笔刷出 {amount} 元，那天是去超市囤货，还是请朋友搓了一顿？"
+    },
+    "earliest": {
+      "label": "最早的一笔",
+      "before_7": "清晨 {time} 就已经刷上码了，那天起得比闹钟还早吧。",
+      "after_7": "最早一次是在 {time}，不用天没亮就爬起来，挺幸福的。"
+    }
+  },
+  "summary": {
+    "title": "{year} 思源码年度报告",
+    "labels": {
+      "total": "全年消费",
+      "meals": "三餐次数",
+      "frequent": "最常光顾",
+      "spent": "消费最多",
+      "max": "单笔最高",
+      "earliest": "最早刷码",
+      "peak_month": "高峰月份",
+      "first": "今年第一笔"
+    },
+    "download": "下载报告",
+    "export": "导出原始数据",
+    "regenerate": "重新生成",
+    "credits": "数据来自交大开放平台 · 感谢 Boar 与各位贡献者",
+    "project_url": "https://github.com/Milvoid/SJTU-Annual-Eat"
+  },
+  "_rules": {
+    "year.total": "under_1500: total < 1500；1500_to_5000: 1500 ≤ total ≤ 5000；over_5000: total > 5000。数组两句随机选一句",
+    "day.breakfast": "zero: 0；some: 1–30；many: ≥ 31",
+    "day.lunch": "zero: 0；some: 1–60；many: ≥ 61",
+    "day.dinner": "zero: 0；some: 1–60；many: ≥ 61",
+    "day.peak_hour": "按次数最多的整点 hour：morning: hour ≤ 9；noon: 10–14；afternoon: 15–20；late: ≥ 21",
+    "moments.max": "small: amount < 50；big: amount ≥ 50",
+    "moments.earliest": "before_7: 时刻早于 07:00；after_7: 07:00 及以后",
+    "place": "最常光顾与消费最多是同一家时用 same_place，否则分别用 frequent / spent；对应商户为“班车”时，该句换成 bus",
+    "few_records": "全年记录少于 10 笔时，day.few_records 与 place.few_records 替换对应章节的说明句，其余照常",
+    "empty": "选定范围内 0 笔记录：不生成报告，启动页显示 start.error_empty 并回到欢迎状态",
+    "placeholders": "金额一律两位小数；{share} 保留一位小数；{date} 形如 3月2日；{time} 形如 07:12"
+  }
+}

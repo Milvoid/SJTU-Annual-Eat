@@ -3,6 +3,7 @@ package analysis
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -29,32 +30,35 @@ type eatEntity struct {
 }
 
 type ReportData struct {
-	Year                 int
-	TotalAmount          float64
-	FirstMealLocation    string
-	FirstMealTime        string
-	FirstMealAmount      float64
-	MaxMealLocation      string
-	MaxMealTime          string
-	MaxMealAmount        float64
-	MostFrequentLocation string
-	MostFrequentCount    int
-	MostFrequentAmount   float64
-	MostSpentLocation    string
-	MostSpentAmount      float64
-	MostSpentCount       int
-	BreakfastCount       int
-	LunchCount           int
-	DinnerCount          int
-	EarliestMealLocation string
-	EarliestMealTime     string
-	EarliestMealAmount   float64
-	PeakMonth            int
-	PeakMonthAmount      float64
-	ReportJSON           template.JS
-	MerchantAmount       map[string]float64
-	MonthlyAmount        map[string]float64
-	TimeDistribution     map[string]int
+	Count                    int
+	MerchantCount            map[string]int
+	First, Highest, Earliest time.Time
+	Year                     int
+	TotalAmount              float64
+	FirstMealLocation        string
+	FirstMealTime            string
+	FirstMealAmount          float64
+	MaxMealLocation          string
+	MaxMealTime              string
+	MaxMealAmount            float64
+	MostFrequentLocation     string
+	MostFrequentCount        int
+	MostFrequentAmount       float64
+	MostSpentLocation        string
+	MostSpentAmount          float64
+	MostSpentCount           int
+	BreakfastCount           int
+	LunchCount               int
+	DinnerCount              int
+	EarliestMealLocation     string
+	EarliestMealTime         string
+	EarliestMealAmount       float64
+	PeakMonth                int
+	PeakMonthAmount          float64
+	ReportJSON               template.JS
+	MerchantAmount           map[string]float64
+	MonthlyAmount            map[string]float64
+	TimeDistribution         map[string]int
 }
 
 type chartData struct {
@@ -79,19 +83,9 @@ func init() {
 
 // Render generates an offline report in memory. A zero year infers the dominant year.
 func Render(raw, tplContent []byte, year int) ([]byte, error) {
-	records, err := decodeEatData(bytes.NewReader(raw))
+	report, err := Analyze(raw, year)
 	if err != nil {
 		return nil, err
-	}
-	if len(records) == 0 {
-		return nil, fmt.Errorf("这段时间还没有可用于报告的消费记录")
-	}
-	report, err := buildReport(records)
-	if err != nil {
-		return nil, err
-	}
-	if year != 0 {
-		report.Year = year
 	}
 	tpl, err := template.New("report").Parse(string(tplContent))
 	if err != nil {
@@ -102,6 +96,26 @@ func Render(raw, tplContent []byte, year int) ([]byte, error) {
 		return nil, err
 	}
 	return out.Bytes(), nil
+}
+
+var ErrEmpty = errors.New("这段时间还没有可用于报告的消费记录")
+
+func Analyze(raw []byte, year int) (*ReportData, error) {
+	records, err := decodeEatData(bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	if len(records) == 0 {
+		return nil, ErrEmpty
+	}
+	report, err := buildReport(records)
+	if err != nil {
+		return nil, err
+	}
+	if year != 0 {
+		report.Year = year
+	}
+	return report, nil
 }
 
 func GenerateReport(eatPath string, tplContent []byte, outPath string) (string, error) {
@@ -128,6 +142,9 @@ func decodeEatData(r io.Reader) ([]eatEntity, error) {
 		return nil, fmt.Errorf("数据返回错误，errno=%d", resp.Errno)
 	}
 
+	if resp.Entities == nil {
+		return nil, errors.New("缺少消费记录列表")
+	}
 	var records []eatEntity
 	for _, e := range resp.Entities {
 		adjAmount := math.Round(-e.Amount*100) / 100 // 与 Python 相同：乘 -1，保留 2 位
@@ -177,13 +194,13 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 
 	for _, r := range records {
 		t := time.Unix(r.PayTime, 0).In(cstZone)
-		totalAmount += r.Amount
+		totalAmount = math.Round((totalAmount+r.Amount)*100) / 100
 
 		merchantCount[r.Merchant]++
-		merchantAmount[r.Merchant] += r.Amount
+		merchantAmount[r.Merchant] = math.Round((merchantAmount[r.Merchant]+r.Amount)*100) / 100
 
 		monthKey := fmt.Sprintf("%d", int(t.Month()))
-		monthAmount[monthKey] += r.Amount
+		monthAmount[monthKey] = math.Round((monthAmount[monthKey]+r.Amount)*100) / 100
 
 		hourKey := fmt.Sprintf("%d", t.Hour())
 		hourCount[hourKey]++
@@ -243,7 +260,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 	reportJSON, _ := json.Marshal(chart)
 
 	return &ReportData{
-		Year:                 year,
+		Year: year, Count: len(records), MerchantCount: merchantCount, First: firstTime, Highest: maxTime, Earliest: earliestTime,
 		TotalAmount:          totalAmount,
 		FirstMealLocation:    first.Merchant,
 		FirstMealTime:        firstFormatted,

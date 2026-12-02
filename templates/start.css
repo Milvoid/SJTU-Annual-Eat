@@ -1,0 +1,131 @@
+.start {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+.shell {
+  width: min(520px, 100%);
+}
+.artboard {
+  height: 210px;
+  display: grid;
+  place-items: end center;
+  margin-bottom: 12px;
+}
+.artboard .art {
+  width: 254px;
+}
+.start-card {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  transform-origin: center top;
+}
+.content {
+  padding: 35px 32px 25px;
+}
+.content h1 {
+  font-size: 36px;
+  view-transition-name: report-title;
+}
+.content #message {
+  margin: 14px 0 24px;
+  min-height: 1.55em;
+}
+.utilities,
+.dates {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+}
+.utilities {
+  margin-top: 16px;
+}
+.utilities button,
+.quiet {
+  background: none;
+  border: 0;
+  font-size: 14px;
+  color: var(--sub);
+  padding: 6px 10px;
+}
+.disclosure {
+  margin-top: 16px;
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}
+.disclosure p,
+.dates label,
+details {
+  font-size: 14px;
+  color: var(--sub);
+}
+input:not([type="file"]) {
+  display: block;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--oat);
+  padding: 9px;
+  font-size: 15px;
+  width: 100%;
+  min-width: 0;
+}
+.dates {
+  margin-top: 12px;
+}
+.dates label {
+  text-align: start;
+  flex: 1;
+}
+.dates input {
+  margin-top: 4px;
+}
+.disclosure .button,
+#manual-form button {
+  margin-top: 12px;
+}
+#import label {
+  position: relative;
+  cursor: pointer;
+}
+#import label:focus-within {
+  outline: 2px solid var(--blue);
+}
+.start-card details {
+  margin-top: 14px;
+}
+.start-card summary {
+  cursor: pointer;
+}
+.start-card output {
+  font-variant-numeric: tabular-nums;
+}
+.art .key {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (max-width: 680px) {
+  .content {
+    padding: 28px 18px 22px;
+  }
+  .content h1 {
+    font-size: 29px;
+  }
+  .artboard .art {
+    width: 220px;
+  }
+  .artboard {
+    height: 180px;
+  }
+}
+.start-card:hover .surface::before {
+  opacity: 1;
+}

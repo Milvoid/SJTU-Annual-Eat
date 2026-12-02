@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"SJTU-Annual-Eat/analysis"
 	"SJTU-Annual-Eat/getdata"
 )
 
@@ -132,7 +131,7 @@ func runCLI(args []string) error {
 	if err != nil {
 		return err
 	}
-	report, err := analysis.Render(raw, reportTemplate, year)
+	report, err := renderReport(raw, year)
 	if err != nil {
 		return err
 	}

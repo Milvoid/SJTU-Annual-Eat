@@ -41,7 +41,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>io.github.milvoid.sjtu-annual-eat</string>
+
 <key>CFBundleName</key><string>思源码年度回顾</string>
 <key>CFBundleDisplayName</key><string>思源码年度回顾</string>
 <key>CFBundleExecutable</key><string>SJTU-Annual-Eat</string>
@@ -54,17 +54,11 @@ if [[ "$(uname -s)" == Darwin ]]; then
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-    if [[ -n "${DEVELOPER_ID:-}" ]]; then
-      : "${NOTARY_PROFILE:?设置 DEVELOPER_ID 时也需设置 NOTARY_PROFILE}"
-      codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$app"
-      ditto -c -k --keepParent "$app" "build/notarize-$arch.zip"
-      xcrun notarytool submit "build/notarize-$arch.zip" --keychain-profile "$NOTARY_PROFILE" --wait
-      xcrun stapler staple "$app"
-      rm "build/notarize-$arch.zip"
-    else
-      # An ad-hoc signature keeps locally built arm64 apps runnable. Not notarized.
-      codesign --force --sign - "$app"
+    if [[ -n "${BUNDLE_ID:-}" ]]; then
+      plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$app/Contents/Info.plist"
     fi
+    # Release signing sets the signer's bundle identifier on their own Mac.
+    codesign --force --sign - "$app"
     ditto -c -k --keepParent "$app" "build/SJTU-Annual-Eat-macOS-$arch.zip"
     echo "已打包 macOS $arch .app / .zip"
   done

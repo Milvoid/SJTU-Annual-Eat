@@ -21,13 +21,15 @@ import (
 // Each process holds one report. The unguessable path and same-origin check protect
 // local data from unrelated websites; nothing is persisted unless downloaded.
 type webSession struct {
-	mu          sync.Mutex
-	raw, report []byte
-	state       string
-	busy        bool
-	lastSeen    time.Time
-	stop        chan struct{}
-	stopOnce    sync.Once
+	mu           sync.Mutex
+	raw, report  []byte
+	state        string
+	busy         bool
+	origin       string
+	initialEmpty bool
+	lastSeen     time.Time
+	stop         chan struct{}
+	stopOnce     sync.Once
 }
 
 func runWeb(args []string) error {
@@ -38,29 +40,35 @@ func runWeb(args []string) error {
 		return err
 	}
 	s := &webSession{lastSeen: time.Now(), stop: make(chan struct{})}
-	if *input != "" {
-		raw, err := os.ReadFile(*input)
-		if err != nil {
-			return err
-		}
-		report, err := analysis.Render(raw, reportTemplate, 0)
-		if err != nil {
-			return err
-		}
-		s.raw, s.report = raw, report
-	}
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return errors.New("无法启动本地页面，请关闭程序后重试")
 	}
 	base := "http://" + listener.Addr().String()
-	prefix := "/" + randomKey() + "/"
+	if *input != "" {
+		raw, err := os.ReadFile(*input)
+		if err != nil {
+			return err
+		}
+		report, err := reportForSession(raw, 0, base)
+		if errors.Is(err, analysis.ErrEmpty) {
+			s.initialEmpty = true
+		} else if err != nil {
+			return err
+		} else {
+			s.raw, s.report = raw, report
+		}
+	}
+	s.origin = base
+	key := randomKey()
+	prefix := "/" + key + "/"
+	cookieName := "sjtu_" + fmt.Sprint(listener.Addr().(*net.TCPAddr).Port)
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
-		if r.Host != listener.Addr().String() || !strings.HasPrefix(r.URL.Path, prefix) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		if r.Host != listener.Addr().String() {
 			http.NotFound(w, r)
 			return
 		}
@@ -68,11 +76,29 @@ func runWeb(args []string) error {
 			http.Error(w, "请求来源不正确", http.StatusForbidden)
 			return
 		}
-		if site := r.Header.Get("Sec-Fetch-Site"); site == "cross-site" {
+		returnToStart := r.URL.Path == "/" && r.Method == "GET" && r.Header.Get("Sec-Fetch-Mode") == "navigate"
+		if site := r.Header.Get("Sec-Fetch-Site"); site == "cross-site" && !returnToStart {
 			http.Error(w, "请从本地页面操作", http.StatusForbidden)
 			return
 		}
-		path := strings.TrimPrefix(r.URL.Path, prefix)
+		if r.URL.Path == prefix && r.Method == "GET" {
+			http.SetCookie(w, &http.Cookie{Name: cookieName, Value: key, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
+			dest := "/"
+			s.mu.Lock()
+			ready := len(s.report) > 0
+			s.mu.Unlock()
+			if *input != "" && ready {
+				dest = "/report"
+			}
+			http.Redirect(w, r, dest, http.StatusSeeOther)
+			return
+		}
+		cookie, err := r.Cookie(cookieName)
+		if err != nil || cookie.Value != key {
+			http.NotFound(w, r)
+			return
+		}
+		path := strings.TrimPrefix(r.URL.Path, "/")
 		if path != "" && path != "report" && path != "download" && path != "raw" && path != "status" && r.Method != "POST" {
 			http.Error(w, "请从页面操作", http.StatusMethodNotAllowed)
 			return
@@ -87,7 +113,12 @@ func runWeb(args []string) error {
 				return
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			io.WriteString(w, startTemplate)
+			s.mu.Lock()
+			empty := s.initialEmpty
+			s.initialEmpty = false
+			s.mu.Unlock()
+			now := time.Now().In(campusZone)
+			pages.ExecuteTemplate(w, "start.html", map[string]any{"Copy": words["start"], "Title": word("start.title", "year", now.Year()), "Today": now.Format("2006-01-02"), "Begin": now.Format("2006") + "-01-01", "Empty": empty})
 		case "heartbeat":
 			w.WriteHeader(http.StatusNoContent)
 		case "exit":
@@ -102,13 +133,13 @@ func runWeb(args []string) error {
 			s.mu.Lock()
 			defer s.mu.Unlock()
 			if s.busy {
-				http.Error(w, "正在整理报告，请稍等", 409)
+				writeFailure(w, 409, "progress_build")
 				return
 			}
 			state := randomKey()
 			address, err := getdata.BuildAuthorizationURL(state)
 			if err != nil {
-				http.Error(w, err.Error(), 400)
+				writeFailure(w, 400, "error_config")
 				return
 			}
 			s.state = state
@@ -185,7 +216,7 @@ func (s *webSession) generate(w http.ResponseWriter, r *http.Request, kind strin
 	s.mu.Lock()
 	if s.busy {
 		s.mu.Unlock()
-		http.Error(w, "正在整理报告，请稍等", 409)
+		writeFailure(w, 409, "progress_build")
 		return
 	}
 	s.busy = true
@@ -193,49 +224,93 @@ func (s *webSession) generate(w http.ResponseWriter, r *http.Request, kind strin
 	s.mu.Unlock()
 	defer func() { s.mu.Lock(); s.busy = false; s.lastSeen = time.Now(); s.mu.Unlock() }()
 	r.Body = http.MaxBytesReader(w, r.Body, 32<<20)
+	// Flush actual stage boundaries in request order. Fast local stages may finish in one frame.
+	streamed := false
+	send := func(kind, value string) {
+		if !streamed {
+			w.Header().Set("Content-Type", "application/x-ndjson")
+			streamed = true
+		}
+		json.NewEncoder(w).Encode(map[string]string{kind: value})
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+	}
+	fail := func(key string) {
+		if streamed {
+			send("error", key)
+		} else {
+			writeFailure(w, 400, key)
+		}
+	}
 	var raw []byte
 	var err error
 	year := 0
 	if kind == "import" {
 		raw, err = io.ReadAll(r.Body)
 		if err != nil {
-			http.Error(w, "文件太大或未能读取，请选择小于 32 MB 的 JSON 文件", 400)
+			fail("error_import")
 			return
 		}
 	} else {
 		var in struct{ Address, Start, End string }
 		if json.NewDecoder(r.Body).Decode(&in) != nil {
-			http.Error(w, "未能识别粘贴的内容，请重试", 400)
+			fail("paste_error")
 			return
 		}
 		code, parseErr := getdata.ParseRedirect(in.Address, state)
 		if parseErr != nil {
-			http.Error(w, parseErr.Error(), 400)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(400)
+			json.NewEncoder(w).Encode(map[string]string{"error": "paste_error", "detail": parseErr.Error()})
 			return
 		}
 		begin, finish, y, rangeErr := dateRange(in.Start, in.End)
 		if rangeErr != nil {
-			http.Error(w, rangeErr.Error(), 400)
+			fail("range_hint")
 			return
 		}
 		year = y
-		// Authorization codes are single-use, even if the remote request fails.
 		s.mu.Lock()
 		s.state = ""
 		s.mu.Unlock()
-		raw, err = getdata.Fetch(r.Context(), code, begin.Unix(), finish.Unix())
+		send("progress", "progress_auth")
+		raw, err = getdata.FetchWithProgress(r.Context(), code, begin.Unix(), finish.Unix(), func() { send("progress", "progress_fetch") })
+		if err != nil {
+			key := "error_network"
+			if errors.Is(err, getdata.ErrExpired) {
+				key = "error_expired"
+			}
+			var remote *getdata.RemoteError
+			var code int
+			if errors.As(err, &remote) {
+				code = remote.Code
+			}
+			json.NewEncoder(w).Encode(map[string]any{"error": key, "code": code})
+			return
+		}
 	}
-	if err != nil {
-		http.Error(w, err.Error(), 400)
-		return
+	// Keep a normal HTTP failure for invalid imports before opening a progress stream.
+	if kind == "fetch" {
+		send("progress", "progress_build")
 	}
-	report, err := analysis.Render(raw, reportTemplate, year)
+	report, err := reportForSession(raw, year, s.origin)
 	if err != nil {
-		http.Error(w, "无法生成报告：请确认文件是思源码消费 JSON，且包含有效消费记录", 400)
+		if errors.Is(err, analysis.ErrEmpty) {
+			fail("error_empty")
+		} else {
+			fail("error_import")
+		}
 		return
 	}
 	s.mu.Lock()
 	s.raw, s.report = raw, report
 	s.mu.Unlock()
-	writeJSON(w, map[string]bool{"ok": true})
+	send("result", "ready")
+}
+
+func writeFailure(w http.ResponseWriter, status int, key string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": key})
 }

@@ -50,7 +50,22 @@ func ParseRedirect(raw, state string) (string, error) {
 	return code, nil
 }
 
+var ErrExpired = errors.New("登录状态已过期")
+
+// RemoteError exposes only a numeric service code. Request URLs and response bodies may contain credentials.
+type RemoteError struct {
+	Code  int
+	Cause error
+}
+
+func (e *RemoteError) Error() string { return fmt.Sprintf("%s (%d)", e.Cause, e.Code) }
+func (e *RemoteError) Unwrap() error { return e.Cause }
 func Fetch(ctx context.Context, code string, begin, end int64) ([]byte, error) {
+	return FetchWithProgress(ctx, code, begin, end, func() {})
+}
+
+// onAuthorized marks the transition from exchanging the code to reading transactions.
+func FetchWithProgress(ctx context.Context, code string, begin, end int64, onAuthorized func()) ([]byte, error) {
 	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {redirectURI}}
 	req, err := http.NewRequestWithContext(ctx, "POST", tokenURL, strings.NewReader(form.Encode()))
 	if err != nil {
@@ -63,15 +78,19 @@ func Fetch(ctx context.Context, code string, begin, end int64) ([]byte, error) {
 		return nil, errors.New("暂时连接不上 jAccount，请检查网络后重新登录")
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == 400 || resp.StatusCode == 401 || resp.StatusCode == 403 {
+		return nil, &RemoteError{resp.StatusCode, ErrExpired}
+	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("登录凭证未被接受（%d），请重新登录后复制新地址", resp.StatusCode)
+		return nil, &RemoteError{resp.StatusCode, errors.New("登录服务暂时不可用")}
 	}
 	var token struct {
 		AccessToken string `json:"access_token"`
 	}
 	if json.NewDecoder(resp.Body).Decode(&token) != nil || token.AccessToken == "" {
-		return nil, errors.New("未能取得登录凭证，请重新登录")
+		return nil, ErrExpired
 	}
+	onAuthorized()
 	q := url.Values{"access_token": {token.AccessToken}, "channel": {""}, "start": {"0"}, "beginDate": {strconv.FormatInt(begin, 10)}, "endDate": {strconv.FormatInt(end, 10)}, "status": {""}}
 	req, err = http.NewRequestWithContext(ctx, "GET", apiURL+"?"+q.Encode(), nil)
 	if err != nil {
@@ -82,8 +101,11 @@ func Fetch(ctx context.Context, code string, begin, end int64) ([]byte, error) {
 		return nil, errors.New("暂时无法读取消费记录，请检查网络后重试")
 	}
 	defer resp2.Body.Close()
+	if resp2.StatusCode == 401 || resp2.StatusCode == 403 {
+		return nil, &RemoteError{resp2.StatusCode, ErrExpired}
+	}
 	if resp2.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("消费服务暂时没有响应（%d），请稍后重试", resp2.StatusCode)
+		return nil, &RemoteError{resp2.StatusCode, errors.New("消费服务暂时没有响应")}
 	}
 	var raw json.RawMessage
 	if err := json.NewDecoder(http.MaxBytesReader(nil, resp2.Body, 32<<20)).Decode(&raw); err != nil {
@@ -96,7 +118,7 @@ func Fetch(ctx context.Context, code string, begin, end int64) ([]byte, error) {
 		return nil, errors.New("消费服务返回了无法识别的数据")
 	}
 	if status.Errno != 0 {
-		return nil, fmt.Errorf("消费服务返回错误（%d），请稍后重试", status.Errno)
+		return nil, &RemoteError{status.Errno, errors.New("消费服务返回错误")}
 	}
 	return raw, nil
 }
