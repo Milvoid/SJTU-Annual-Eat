@@ -1,5 +1,11 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const easing = "cubic-bezier(.2,.8,.2,1)";
+const springs = getComputedStyle(document.documentElement);
+function spring(name) {
+  const curve = springs.getPropertyValue(name).trim();
+  return CSS.supports("animation-timing-function", curve) ? curve : "ease-out";
+}
+const easing = spring("--curve"),
+  smallSpring = spring("--small-spring");
 function animateNode(node, frames, options) {
   if (!motion.matches) return node.animate(frames, options);
 }
@@ -10,61 +16,37 @@ function appear(node, delay = 0) {
   animateNode(
     node,
     [
-      { opacity: 0, transform: "translateY(16px)" },
-      { opacity: 1, transform: "translateY(0)" },
+      { opacity: 0, transform: "translateY(20px) scale(.98)" },
+      { opacity: 1, transform: "translateY(0) scale(1)" },
     ],
-    { duration: 600, delay, easing, fill: "backwards" },
+    { duration: 700, delay, easing, fill: "backwards" },
   );
 }
-function draw(svg, delay = 0, loop = false) {
-  if (motion.matches || !svg || svg.dataset.drawn) return;
+// Normalized path lengths keep the pen speed consistent at each icon size.
+function draw(svg, delay = 0) {
+  if (!svg || motion.matches || svg.dataset.drawn) return;
   svg.dataset.drawn = "1";
-  const paths = [...svg.querySelectorAll("path")];
-  paths.forEach((path, index) => {
-    const last = index === paths.length - 1;
-    const start = delay + (last ? 730 : (index * 170) / paths.length);
-    const fill = getComputedStyle(path).fill;
-    const stroke = getComputedStyle(path).stroke;
-    // Separate the wash from the line so their opacity curves are independent.
-    if (fill !== "none") {
-      const wash = path.cloneNode(false);
-      wash.style.stroke = "none";
-      path.before(wash);
-      path.style.fill = "none";
-      animateNode(
-        wash,
-        [
-          { opacity: 0 },
-          { opacity: 0, offset: 0.52 },
-          { opacity: 1, offset: 0.8 },
-          { opacity: 1 },
-        ],
-        {
-          delay: start,
-          duration: loop ? 1800 : last ? 350 : 900,
-          iterations: loop ? Infinity : 1,
-          fill: "backwards",
-        },
-      );
-    }
-    if (stroke !== "none") {
-      path.style.strokeDasharray = "1 2";
-      animateNode(
-        path,
-        [
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, offset: 0.82 },
-          { strokeDashoffset: 0 },
-        ],
-        {
-          delay: start,
-          duration: loop ? 1800 : last ? 350 : 900,
-          easing,
-          iterations: loop ? Infinity : 1,
-          fill: "backwards",
-        },
-      );
-    }
+  const strokes = [...svg.querySelectorAll("[pathLength]")];
+  const lengths = strokes.map((path) => path.getTotalLength());
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let at = delay;
+  strokes.forEach((path, i) => {
+    const duration = (900 * lengths[i]) / total;
+    path.style.strokeDasharray = "1 2";
+    animateNode(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+      delay: at,
+      duration,
+      easing: "ease-in-out",
+      fill: "backwards",
+    });
+    at += duration;
+  });
+  svg.querySelectorAll(".tint,.solid,.key-label").forEach((shape) => {
+    animateNode(shape, [{ opacity: 0 }, { opacity: 1 }], {
+      delay: at,
+      duration: 180,
+      fill: "backwards",
+    });
   });
 }
 if (matchMedia("(hover:hover) and (pointer:fine)").matches) {

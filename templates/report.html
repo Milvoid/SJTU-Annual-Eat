@@ -2,14 +2,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
 <title>{{.Title}}</title><style>{{css "shared"}}{{css "report"}}</style></head>
-<body><div class="light" aria-hidden="true"></div>
+<body>{{art "definitions"}}<div class="light" aria-hidden="true"><i data-palette="base" class="on"></i><i data-palette="day"></i><i data-palette="place"></i><i data-palette="first"></i></div>
 <nav class="dots"><a href="#cover" aria-label="{{word "nav.cover"}}"><i></i></a><a href="#year" aria-label="{{word "nav.year"}}"><i></i></a><a href="#day" aria-label="{{word "nav.day"}}"><i></i></a><a href="#place" aria-label="{{word "nav.place"}}"><i></i></a><a href="#moments" aria-label="{{word "nav.moments"}}"><i></i></a><a href="#summary" aria-label="{{word "nav.summary"}}"><i></i></a></nav>
 <main>
-<section id="cover" class="cover chapter" aria-labelledby="cover-title">
+<section data-palette="base" id="cover" class="cover chapter" aria-labelledby="cover-title">
  <div class="cover-group">{{art "plate"}}<h1 id="cover-title">{{range $i,$part := titleParts .Title}}{{if $i}} {{end}}<span>{{$part}}</span>{{end}}</h1><p>{{word "cover.subtitle"}}</p></div>
  <a class="hint" href="#year" aria-label="{{word "cover.scroll_hint"}}"><i></i></a>
 </section>
-<section id="year" class="chapter page" aria-labelledby="year-title"><div class="wrap">
+<section data-palette="base" id="year" class="chapter page" aria-labelledby="year-title"><div class="wrap">
  <header class="heading"><div><p class="eyebrow">{{word "nav.year"}}</p><h2 id="year-title">{{.YearIntro}}</h2></div>{{art "book"}}</header>
  <div class="year-stat"><strong class="hero-num {{if .Large}}smaller{{end}}" data-count="{{.Total}}">{{.Total}}</strong><p>{{.TotalLine}}</p></div>
  <figure class="chart card"><figcaption>{{word "year.chart_label"}}</figcaption><div class="bars">
@@ -18,19 +18,19 @@
  <span class="tooltip">{{.Tip}}</span></button>{{end}}
  </div></figure><p class="chart-note">{{.PeakLine}}</p>
 </div></section>
-<section id="day" class="chapter page" aria-labelledby="day-title"><div class="wrap">
- <header class="heading"><div><p class="eyebrow">{{word "day.eyebrow"}}</p><h2 id="day-title">{{word "day.title"}}</h2></div>{{art "dial"}}</header>
+<section data-palette="day" id="day" class="chapter page" aria-labelledby="day-title"><div class="wrap">
+ <header class="heading"><div><p class="eyebrow">{{word "day.eyebrow"}}</p><h2 id="day-title">{{word "day.title"}}</h2></div></header>
  {{if .DayNote}}<p>{{.DayNote}}</p>{{end}}
  <div class="day-story"><div class="ring-sticky"><div class="ring">
  <svg viewBox="0 0 420 420" aria-hidden="true"><circle class="guide" cx="210" cy="210" r="141"/><circle class="guide" cx="210" cy="210" r="190"/>
- {{range .Hours}}<g stroke-width="{{.Width}}"><path class="arc" pathLength="1" d="{{.D}}"/><path class="arc active" pathLength="1" data-hour="{{.Hour}}" d="{{.D}}"/></g>{{end}}</svg>
+ {{range .Hours}}<g style="--heat:{{.Intensity}}"><path class="arc" pathLength="1" d="{{.D}}"/><path class="arc active" pathLength="1" data-hour="{{.Hour}}" d="{{.D}}"/></g>{{end}}</svg>
  <div class="ticks" aria-hidden="true"><i>00</i><i>06</i><i>12</i><i>18</i></div>
  {{range .Steps}}<div class="ring-value" aria-hidden="true"><b>{{.Value}}</b><small>{{.Label}}</small></div>{{end}}
  </div></div><div class="steps">{{range .Steps}}
  <article class="step" data-begin="{{.Begin}}" data-end="{{.End}}"><div><h3>{{.Label}}</h3><span class="sr">{{.Value}}</span>{{if not $.DayNote}}<p>{{.Line}}</p>{{end}}</div></article>
  {{end}}</div></div>
 </div></section>
-<section id="place" class="chapter page" aria-labelledby="place-title"><div class="wrap">
+<section data-palette="place" id="place" class="chapter page" aria-labelledby="place-title"><div class="wrap">
  <header class="heading"><div><p class="eyebrow">{{word "place.eyebrow"}}</p><h2 id="place-title">{{word "place.title"}}</h2></div>{{art "map"}}</header>
  <div class="ranking">{{range $i,$r:=.Rows}}<details class="rank"><summary><span class="ordinal">{{printf "%02d" (inc $i)}}</span><span class="merchant" title="{{$r.Name}}">{{$r.Name}}</span>
  {{if $r.Badges}}<span class="badge">{{range $r.Badges}}<span>{{.}}</span>{{end}}</span>{{end}}
@@ -42,15 +42,15 @@
  <h3 class="merchant" title="{{.Name}}">{{.Name}}</h3>
  {{if not $.PlaceNote}}<p>{{.Line}}</p>{{else if not .Spent}}<p>{{.Amount}}</p>{{else if not .Frequent}}<p>{{.Count}}</p>{{end}}</article>{{end}}</div>
 </div></section>
-<section id="moments" class="chapter page" aria-labelledby="moments-title"><div class="wrap">
+<section data-palette="first" id="moments" class="chapter page" aria-labelledby="moments-title"><div class="wrap">
  <header class="heading"><div><p class="eyebrow">{{word "moments.eyebrow"}}</p><h2 id="moments-title">{{word "moments.title"}}</h2></div></header>
  <div class="moment-grid">{{range .Moments}}<article class="card moment">{{art .Art}}<h3>{{.Label}}</h3>
  <p class="when">{{.Date}} <time>{{.Time}}</time></p><strong class="card-num {{if largeMoney .Amount}}smaller{{end}}">{{.Amount}}</strong>
  <div class="merchant" title="{{.Name}}">{{.Name}}</div><p class="caption">{{.Line}}</p></article>{{end}}</div>
 </div></section>
-<section id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster">
+<section data-palette="base" id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster">
  <h2 id="summary-title" class="card">{{.SummaryTitle}}</h2>
- {{range .Tiles}}<article class="card tile" style="grid-area:{{.ID}}">{{art .Art}}<b class="tile-value {{if largeMoney .Value}}smaller{{end}}" title="{{.Value}}">{{.Value}}</b><span title="{{.Label}}">{{.Label}}</span></article>{{end}}
+ {{range .Tiles}}<article class="card tile" data-metric="{{.ID}}" style="grid-area:{{.ID}}">{{art .Art}}<b class="tile-value {{if largeMoney .Value}}smaller{{end}}" title="{{.Value}}">{{.Value}}</b><span title="{{.Label}}">{{.Label}}</span></article>{{end}}
 </div><footer><div class="actions"><a id="download" class="button primary" download="SJTU-Annual-Report.html" href="/download">{{word "summary.download"}}</a>
  <button id="export">{{word "summary.export"}}</button><a class="button" id="regenerate" href="/" data-origin="{{.Origin}}">{{word "summary.regenerate"}}</a></div>
  <p>{{word "summary.credits"}} <a href="{{word "summary.project_url"}}" rel="noreferrer">{{word "summary.project_url"}}</a></p></footer></section>

@@ -32,14 +32,6 @@ marks.forEach((mark, i) => {
   });
 });
 const light = document.querySelector(".light");
-const glowOffsets = [
-  [0, 0],
-  [4, -2],
-  [-5, 5],
-  [-2, -4],
-  [3, 4],
-  [0, 0],
-];
 let current = -1;
 function selectSection(next) {
   if (current === next) return;
@@ -48,18 +40,12 @@ function selectSection(next) {
       ? mark.setAttribute("aria-current", "location")
       : mark.removeAttribute("aria-current"),
   );
-  const [x, y] = glowOffsets[next],
-    [lastX, lastY] = glowOffsets[Math.max(0, current)];
-  if (light.glowShift) light.glowShift.cancel();
-  light.glowShift = animateNode(
-    light,
-    [
-      { transform: "translate(" + lastX + "%," + lastY + "%)" },
-      { transform: "translate(" + x + "%," + y + "%)" },
-    ],
-    { duration: 1200, easing, composite: "add", fill: "forwards" },
-  );
-  light.style.opacity = [1, 0.85, 0.74, 0.95, 0.82, 1][next];
+  for (const field of light.children) {
+    field.classList.toggle(
+      "on",
+      field.dataset.palette === sections[next].dataset.palette,
+    );
+  }
   current = next;
 }
 const steps = [...document.querySelectorAll(".step")];
@@ -132,21 +118,53 @@ measure();
 
 let entryChapter = null;
 let nextDrawing = 0;
-function countUp(el) {
-  if (motion.matches) return;
-  const exact = el.dataset.count,
-    value = Number(exact),
-    start = performance.now();
-  function frame(now) {
-    const t = Math.min(1, (now - start) / 900);
-    if (motion.matches || t === 1 || !entryChapter?.contains(el)) {
-      el.textContent = exact;
-      return;
+// Reserve the final glyph widths. Only the strips move, so no layout or scroll positions change.
+function rollNumber(el) {
+  if (!el || motion.matches) return;
+  const exact = el.textContent;
+  el.setAttribute("aria-label", exact);
+  el.classList.add("rolling");
+  const fragment = document.createDocumentFragment();
+  const strips = [];
+  for (const char of exact) {
+    if (!/\d/.test(char)) {
+      fragment.append(char);
+      continue;
     }
-    el.textContent = (value * (1 - (1 - t) ** 3)).toFixed(2);
-    requestAnimationFrame(frame);
+    const windowEl = document.createElement("span"),
+      strip = document.createElement("span");
+    windowEl.className = "digit-window";
+    strip.className = "digit-strip";
+    windowEl.setAttribute("aria-hidden", "true");
+    for (let offset = 3; offset >= 0; offset--) {
+      const digit = document.createElement("i");
+      digit.textContent = String((Number(char) + 10 - offset) % 10);
+      strip.append(digit);
+    }
+    windowEl.append(strip);
+    fragment.append(windowEl);
+    strips.push(strip);
   }
-  requestAnimationFrame(frame);
+  if (!strips.length) {
+    el.classList.remove("rolling");
+    return;
+  }
+  el.replaceChildren(fragment);
+  const animations = strips.map((strip, i) => {
+    const delay = (120 * i) / Math.max(1, strips.length - 1);
+    return animateNode(
+      strip,
+      [
+        { transform: "translateY(0)", opacity: 0.36 },
+        { transform: "translateY(-75%)", opacity: 1 },
+      ],
+      { duration: 900 - delay, delay, easing, fill: "both" },
+    );
+  });
+  Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+    el.textContent = exact;
+    el.classList.remove("rolling");
+  });
 }
 const reveal = new IntersectionObserver(
   (entries) => {
@@ -172,25 +190,33 @@ const reveal = new IntersectionObserver(
           animateNode(
             bar,
             [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
-            { delay: i * 55, duration: 520, easing, fill: "backwards" },
+            { delay: i * 40, duration: 520, easing, fill: "backwards" },
           );
           const label = bar.querySelector("b");
           if (label)
             animateNode(label, [{ opacity: 0 }, { opacity: 1 }], {
-              delay: i * 55 + 420,
+              delay: i * 40 + 420,
               duration: 200,
               fill: "backwards",
             });
         });
       } else if (target.matches(".ring")) {
-        for (const arc of target.querySelectorAll(".arc")) {
-          arc.style.strokeDasharray = "1 2";
-          animateNode(arc, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-            duration: 850,
-            easing,
-          });
-        }
-      } else if (target.matches("[data-count]")) countUp(target);
+        target.querySelectorAll("svg g").forEach((hour, index) => {
+          for (const arc of hour.children) {
+            arc.style.strokeDasharray = "1 2";
+            animateNode(
+              arc,
+              [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+              {
+                duration: 205,
+                delay: index * 32,
+                fill: "backwards",
+                easing,
+              },
+            );
+          }
+        });
+      } else if (target.matches("[data-count]")) rollNumber(target);
       else if (target.matches(".ranking")) {
         target
           .querySelectorAll(".proportion")
@@ -198,20 +224,24 @@ const reveal = new IntersectionObserver(
             animateNode(
               line,
               [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-              { delay: i * 80, duration: 600, easing, fill: "backwards" },
+              { delay: i * 70, duration: 600, easing, fill: "backwards" },
             ),
           );
+      } else if (target.matches(".place-metrics")) {
+        target.querySelectorAll(".card-num").forEach(rollNumber);
       } else if (target.matches(".moment")) {
         const i = matchMedia("(max-width:680px)").matches
           ? 0
           : [...target.parentNode.children].indexOf(target);
-        appear(target, i * 80);
+        appear(target, i * 70);
+        rollNumber(target.querySelector(".card-num"));
         const now = performance.now();
         const delay = Math.max(0, nextDrawing - now);
         draw(target.querySelector("svg"), delay);
         nextDrawing = now + delay + 1080;
       } else {
         appear(target);
+        target.querySelectorAll(".tile-value").forEach(rollNumber);
         target.querySelectorAll(".tile .art").forEach((svg) => draw(svg));
       }
     }
@@ -220,7 +250,7 @@ const reveal = new IntersectionObserver(
 );
 document
   .querySelectorAll(
-    ".cover-group,.heading,.chart,.ring,[data-count],.ranking,.moment,.poster",
+    ".cover-group,.heading,.chart,.ring,[data-count],.ranking,.place-metrics,.moment,.poster",
   )
   .forEach((el) => reveal.observe(el));
 const months = [...document.querySelectorAll(".month")];

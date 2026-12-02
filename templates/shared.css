@@ -1,51 +1,137 @@
 :root {
   color-scheme: light dark;
-  --paper: #faf9f5;
-  --oat: #f0eee6;
-  --ink: #1f1e1c;
-  --sub: #5e5d59;
-  --mute: #8b8981;
-  --outline: #2b2a27;
-  --clay: #d97757;
-  --olive: #788c5d;
-  --khaki: #c4a57b;
-  --blue: #7e9aa8;
-  --sage: #dce2d3;
-  --sand: #eee0d3;
-  --mist: #dce5e9;
-  --edge: rgba(20, 20, 19, 0.06);
-  --curve: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --background: #fbfbfd;
+  --section: #f5f5f7;
+  --surface: #ffffff;
+  --secondary-surface: #f5f5f7;
+  --text: #1d1d1f;
+  --secondary-text: #6e6e73;
+  --tertiary-text: #86868b;
+  --divider: rgba(0, 0, 0, 0.08);
+  --neutral-bar: #e8e8ed;
+  --system-blue: #007aff;
+  --system-indigo: #5856d6;
+  --system-purple: #af52de;
+  --system-pink: #ff2d55;
+  --system-orange: #ff9500;
+  --system-yellow: #ffcc00;
+  --system-green: #34c759;
+  --system-cyan: #30b0c7;
+  --white: #fff;
+  --glass: rgba(255, 255, 255, 0.68);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --reflection: rgba(255, 255, 255, 0.1);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --halo-a: 11%;
+  --halo-b: 8%;
+  --tone-a: var(--system-blue);
+  --tone-b: var(--system-indigo);
+  --curve: linear(
+    0,
+    0.0754,
+    0.235,
+    0.4131,
+    0.5762,
+    0.7102,
+    0.8125,
+    0.886,
+    0.9362,
+    0.9684,
+    0.988,
+    0.9988,
+    1.0041,
+    1.0061,
+    1.0062,
+    1.0054,
+    1.0043,
+    1.0032,
+    1.0023,
+    1.0015,
+    1
+  );
+  --small-spring: linear(
+    0,
+    0.0784,
+    0.2517,
+    0.4517,
+    0.6377,
+    0.7897,
+    0.9017,
+    0.9761,
+    1.0198,
+    1.0405,
+    1.046,
+    1.0424,
+    1.0344,
+    1.0252,
+    1.0167,
+    1.0097,
+    1.0045,
+    1.0011,
+    0.9991,
+    0.9981,
+    1
+  );
   --round: 28px;
   --num:
     ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", system-ui,
     sans-serif;
   font:
-    19px/1.55 -apple-system,
+    19px/1.5 -apple-system,
     BlinkMacSystemFont,
     "SF Pro Text",
     "PingFang SC",
     "Microsoft YaHei UI",
     system-ui,
     sans-serif;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--background);
+  color: var(--text);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1b1a18;
-    --oat: #262522;
-    --ink: #f2f0e8;
-    --sub: #b9b6ac;
-    --mute: #8a877e;
-    --outline: #e9e6dc;
-    --olive: #91a178;
-    --khaki: #d0b38f;
-    --blue: #92adba;
-    --sage: #343d31;
-    --sand: #40352e;
-    --mist: #303c41;
-    --edge: rgba(255, 255, 255, 0.06);
+    --background: #000000;
+    --section: #161617;
+    --surface: #1c1c1e;
+    --secondary-surface: #2c2c2e;
+    --text: #f5f5f7;
+    --secondary-text: #a1a1a6;
+    --tertiary-text: #6e6e73;
+    --divider: rgba(255, 255, 255, 0.1);
+    --neutral-bar: #3a3a3c;
+    --system-blue: #0a84ff;
+    --system-indigo: #5e5ce6;
+    --system-purple: #bf5af2;
+    --system-pink: #ff375f;
+    --system-orange: #ff9f0a;
+    --system-yellow: #ffd60a;
+    --system-green: #30d158;
+    --system-cyan: #40c8e0;
+    --glass: rgba(28, 28, 30, 0.72);
+    --glass-rim: rgba(255, 255, 255, 0.26);
+    --shadow: none;
+    --halo-a: 18%;
+    --halo-b: 14%;
   }
+}
+[data-palette="day"] {
+  --tone-a: var(--system-indigo);
+  --tone-b: var(--system-blue);
+}
+[data-palette="place"] {
+  --tone-a: var(--system-green);
+  --tone-b: var(--system-cyan);
+}
+[data-palette="first"] {
+  --tone-a: var(--system-orange);
+  --tone-b: var(--system-pink);
+}
+.moment:nth-child(2) {
+  --tone-a: var(--system-pink);
+  --tone-b: var(--system-purple);
+}
+.moment:nth-child(3) {
+  --tone-a: var(--system-indigo);
+  --tone-b: var(--system-blue);
 }
 * {
   box-sizing: border-box;
@@ -72,14 +158,15 @@ h2 {
   letter-spacing: -0.045em;
 }
 h2 {
-  font-size: 48px;
-  font-weight: 630;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 h3 {
   font-size: 24px;
 }
 p {
-  color: var(--sub);
+  color: var(--secondary-text);
   text-wrap: pretty;
 }
 a {
@@ -96,8 +183,8 @@ button,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: 1px solid var(--edge);
-  background: var(--oat);
+  border: 1px solid var(--divider);
+  background: var(--secondary-surface);
   border-radius: 999px;
   padding: 0.65em 1.25em;
   font-size: 16px;
@@ -105,11 +192,11 @@ button,
   text-decoration: none;
 }
 .primary {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--background);
+  background: var(--text);
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--system-blue);
   outline-offset: 3px;
 }
 [hidden] {
@@ -128,24 +215,27 @@ button,
   inset: -12%;
   z-index: -1;
   pointer-events: none;
+  animation: drift 36s ease-in-out infinite alternate;
+}
+.light i {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
-      ellipse at 32% 28%,
-      rgba(217, 119, 87, 0.12),
-      transparent 45%
+      ellipse at 25% 25%,
+      color-mix(in srgb, var(--tone-a) var(--halo-a), transparent),
+      transparent 55%
     ),
     radial-gradient(
-      ellipse at 76% 48%,
-      rgba(196, 165, 123, 0.1),
-      transparent 47%
-    ),
-    radial-gradient(
-      ellipse at 38% 85%,
-      rgba(126, 154, 168, 0.08),
-      transparent 43%
+      ellipse at 80% 70%,
+      color-mix(in srgb, var(--tone-b) var(--halo-b), transparent),
+      transparent 48%
     );
-  animation: drift 36s ease-in-out infinite alternate;
-  transition: opacity 1.2s;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.light i.on {
+  opacity: 1;
 }
 @keyframes drift {
   from {
@@ -158,8 +248,9 @@ button,
 .card {
   overflow: clip;
   border-radius: var(--round);
-  background: var(--oat);
-  border: 1px solid var(--edge);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--divider);
   position: relative;
   isolation: isolate;
 }
@@ -180,7 +271,7 @@ button,
     pointer-events: none;
     background: radial-gradient(
       240px circle at center,
-      rgba(217, 119, 87, 0.075),
+      var(--reflection),
       transparent
     );
     opacity: 0;
@@ -192,54 +283,55 @@ button,
 }
 .art {
   display: block;
-  width: 148px;
+  width: 132px;
   max-width: 100%;
   height: auto;
   overflow: visible;
   fill: none;
-  stroke: var(--outline);
+  stroke: var(--symbol-paint, url(#blue-indigo));
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.art .wash {
-  fill: var(--sand);
+.symbol-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.art .tint {
+  fill: var(--symbol-paint, url(#blue-indigo));
+  fill-opacity: 0.13;
   stroke: none;
 }
-.art.book .wash,
-.art.map .wash,
-.art.calendar .wash {
-  fill: var(--sage);
-}
-.art.alarm .wash,
-.art.dial .wash,
-.art.keys .wash {
-  fill: var(--mist);
-}
-.art .oat {
-  fill: var(--oat);
-}
-.art .paper {
-  fill: var(--paper);
-}
-.art .fine {
-  stroke: var(--sub);
-  stroke-width: 1.8;
-}
-.art .accent {
-  stroke: var(--clay);
-  stroke-width: 3.4;
-}
-.art .point {
-  fill: var(--clay);
+.art .solid {
+  fill: var(--symbol-paint, url(#blue-indigo));
   stroke: none;
 }
-.art .win,
-html.windows .art .mac {
-  display: none;
+.art .soft {
+  opacity: 0.52;
 }
-html.windows .art .win {
-  display: block;
+.art .key-shell {
+  fill: var(--secondary-surface);
+  stroke: var(--tertiary-text);
+}
+.art .key-label {
+  font:
+    600 11px -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  fill: var(--text);
+  stroke: none;
+  text-anchor: middle;
+}
+.art .key-flash {
+  opacity: 0;
+  fill: var(--system-blue);
+  stroke: none;
+}
+.art .key-ctrl {
+  font-size: 8px;
 }
 @view-transition {
   navigation: auto;
@@ -257,7 +349,7 @@ html.windows .art .win {
     --round: 22px;
   }
   h2 {
-    font-size: 32px;
+    font-size: 34px;
   }
   h3 {
     font-size: 20px;
@@ -301,4 +393,22 @@ html.windows .art .win {
   .card::before {
     content: none;
   }
+}
+
+:is(.button, button:not(.month, .quiet), .dots, .tooltip) {
+  background: linear-gradient(90deg, transparent, var(--glass-rim), transparent)
+    center top / 100% 1px no-repeat var(--glass);
+  border: 1px solid var(--divider);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+:is(.button, button).primary {
+  background-color: color-mix(in srgb, var(--text) 94%, transparent);
+  color: var(--surface);
+}
+:is(.button, button:not(.month)) {
+  transition: transform 0.35s var(--small-spring);
+}
+:is(.button, button:not(.month)):active {
+  transform: scale(0.97);
 }

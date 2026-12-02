@@ -9,7 +9,7 @@
   padding: clamp(70px, 10vh, 130px) 0;
 }
 .page + .page {
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--divider);
 }
 .cover {
   min-height: 100svh;
@@ -21,12 +21,12 @@
   padding: 48px 20px 90px;
 }
 .cover .art {
-  width: 310px;
+  width: 240px;
   margin: 0 auto 20px;
 }
 .cover h1 {
   font-size: clamp(46px, 5.6vw, 84px);
-  font-weight: 630;
+  font-weight: 700;
   view-transition-name: report-title;
 }
 .cover p {
@@ -44,7 +44,7 @@
 .hint i {
   width: 1px;
   height: 48px;
-  background: var(--sub);
+  background: var(--secondary-text);
   transform-origin: top;
   animation: hint 2s var(--curve) 3 forwards;
 }
@@ -68,6 +68,8 @@
   transform: translateY(-50%);
   z-index: 4;
   display: grid;
+  padding: 4px;
+  border-radius: 999px;
 }
 .dots a {
   width: 26px;
@@ -79,12 +81,12 @@
   display: block;
   width: 5px;
   height: 5px;
-  background: var(--mute);
+  background: var(--tertiary-text);
   border-radius: 5px;
 }
 .dots a[aria-current] i {
   height: 17px;
-  background: var(--ink);
+  background: var(--text);
 }
 .heading {
   display: flex;
@@ -98,12 +100,12 @@
 .chart-note,
 figcaption,
 .badge-label,
-.tile span,
+.tile > span,
 .month-index,
 .ring-value small {
   font-size: 14px;
   font-weight: 530;
-  color: var(--sub);
+  color: var(--secondary-text);
 }
 .eyebrow {
   margin-bottom: 10px;
@@ -122,7 +124,7 @@ figcaption,
 .month b {
   font-family: var(--num);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -130,7 +132,7 @@ figcaption,
   font-size: 120px;
   line-height: 1.08;
   display: inline-block;
-  color: var(--ink);
+  color: var(--text);
 }
 .hero-num.smaller {
   font-size: 100px;
@@ -150,7 +152,7 @@ figcaption,
   background: repeating-linear-gradient(
     to top,
     transparent 0 45px,
-    var(--edge) 45px 46px
+    var(--divider) 45px 46px
   );
 }
 .month {
@@ -177,11 +179,11 @@ figcaption,
   width: 54%;
   min-height: 2px;
   border-radius: 8px 8px 2px 2px;
-  background: var(--khaki);
+  background: var(--neutral-bar);
   transform-origin: bottom;
 }
 .peak .column {
-  background: var(--clay);
+  background: linear-gradient(0deg, var(--tone-b), var(--tone-a));
 }
 .column b {
   position: absolute;
@@ -189,14 +191,14 @@ figcaption,
   left: 50%;
   transform: translateX(-50%);
   font-size: 14px;
-  color: var(--ink);
+  color: var(--text);
   margin-bottom: 3px;
 }
 .zero .column {
   border-radius: 100%;
   width: 5px;
   height: 5px !important;
-  background: var(--mute);
+  background: var(--tertiary-text);
 }
 .tooltip {
   display: none;
@@ -205,8 +207,7 @@ figcaption,
   top: -12px;
   white-space: nowrap;
   padding: 4px 9px;
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--text);
   border-radius: 8px;
   font-size: 13px;
 }
@@ -249,21 +250,24 @@ figcaption,
   stroke-linecap: round;
 }
 .guide {
-  stroke: var(--edge);
+  stroke: var(--divider);
   stroke-width: 1.2;
 }
 .arc {
-  stroke: var(--olive);
+  stroke: var(--system-indigo);
+  stroke-width: 13;
+  opacity: 0.35;
 }
 .arc.active {
-  stroke: var(--clay);
+  stroke: color-mix(in srgb, var(--system-indigo) 88%, var(--white));
+  stroke-width: 17;
   opacity: 0;
 }
 .ticks {
   position: absolute;
   inset: 0;
   font: 12px var(--num);
-  color: var(--sub);
+  color: var(--secondary-text);
 }
 .ticks i {
   position: absolute;
@@ -325,7 +329,7 @@ figcaption,
   margin: 0 0 26px;
 }
 .rank {
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 1px solid var(--divider);
 }
 .rank summary {
   position: relative;
@@ -340,7 +344,7 @@ figcaption,
   display: none;
 }
 .ordinal {
-  color: var(--mute);
+  color: var(--tertiary-text);
   font: 14px var(--num);
 }
 .merchant {
@@ -361,9 +365,9 @@ figcaption,
   display: inline-flex;
   gap: 5px;
   flex: none;
-  border: 1px solid var(--edge);
-  color: var(--sub);
-  background: var(--sage);
+  border: 1px solid var(--divider);
+  color: var(--secondary-text);
+  background: var(--secondary-surface);
   font-size: 12px;
   padding: 2px 9px;
   border-radius: 99px;
@@ -371,8 +375,8 @@ figcaption,
 .chevron {
   width: 7px;
   height: 7px;
-  border-bottom: 1.5px solid var(--sub);
-  border-right: 1.5px solid var(--sub);
+  border-bottom: 1.5px solid var(--secondary-text);
+  border-right: 1.5px solid var(--secondary-text);
   transform: rotate(45deg);
 }
 [open] .chevron {
@@ -384,7 +388,7 @@ figcaption,
   left: 0;
   height: 3px;
   border-radius: 4px;
-  background: var(--khaki);
+  background: var(--tone-a);
   transform-origin: left;
 }
 .rank p {
@@ -436,7 +440,7 @@ figcaption,
   margin: 7px 0 18px;
 }
 .moment .caption {
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--divider);
   padding-top: 15px;
 }
 .poster {
@@ -460,13 +464,14 @@ figcaption,
 #summary-title {
   text-align: center;
   grid-area: title;
-  background: linear-gradient(126deg, var(--sand), var(--oat) 52%, var(--sage));
+  background: linear-gradient(118deg, var(--system-blue), var(--system-indigo));
+  color: var(--white);
   font-size: clamp(27px, 3.6vw, 65px);
   padding: 12px;
 }
 .tile .art {
-  width: 68px;
-  height: 62px;
+  width: 54px;
+  height: 54px;
 }
 .tile-value {
   display: block;
@@ -502,7 +507,7 @@ footer p a {
     padding: 54px 0;
   }
   .cover .art {
-    width: 248px;
+    width: 196px;
   }
   .cover h1 {
     font-size: 42px;
@@ -547,7 +552,7 @@ footer p a {
   .chart-note,
   .when,
   figcaption,
-  .tile span {
+  .tile > span {
     font-size: 13px;
   }
   .hero-num {
@@ -581,7 +586,7 @@ footer p a {
   .ring-sticky {
     top: 0;
     z-index: 1;
-    background: var(--paper);
+    background: var(--background);
     padding: 12px 0 8px;
   }
   .ring {
@@ -677,8 +682,8 @@ footer p a {
     grid-template-areas: "total total total total peak peak" "breakfast breakfast lunch lunch dinner dinner" "title title title title title title" "frequent frequent frequent spent spent spent" "max max earliest earliest first first";
   }
   .tile .art {
-    width: 56px;
-    height: 49px;
+    width: 48px;
+    height: 48px;
   }
   .tile-value {
     font-size: clamp(22px, 6.5vw, 32px);
@@ -729,7 +734,7 @@ footer p a {
   }
   .ring-sticky {
     margin-inline: -18px;
-    background: linear-gradient(var(--paper) 92%, transparent);
+    background: linear-gradient(var(--background) 92%, transparent);
     padding-bottom: 18px;
   }
   .rank strong.smaller {
@@ -747,7 +752,7 @@ footer p a {
   display: flex;
   gap: clamp(24px, 7vw, 100px);
 }
-.tile span {
+.tile > span {
   max-width: 96%;
   overflow: hidden;
   white-space: nowrap;
@@ -757,4 +762,100 @@ footer p a {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+#place {
+  --symbol-paint: url(#green-cyan);
+}
+.moment:first-child {
+  --symbol-paint: url(#orange-pink);
+}
+.moment:nth-child(2) {
+  --symbol-paint: url(#pink-purple);
+}
+.moment:nth-child(3) {
+  --symbol-paint: url(#indigo-blue);
+}
+.hero-num,
+.card-num,
+.ring-value b {
+  width: fit-content;
+  background: linear-gradient(110deg, var(--tone-a), var(--tone-b));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.digit-window {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  overflow: clip;
+  vertical-align: -0.06em;
+  mask-image: linear-gradient(
+    transparent,
+    currentColor 12%,
+    currentColor 88%,
+    transparent
+  );
+  color: inherit;
+}
+.digit-strip,
+.digit-strip i {
+  display: block;
+  font-style: normal;
+}
+.rolling {
+  color: var(--tone-a);
+}
+.tile {
+  --symbol-paint: var(--tile-color);
+  --tile-color: var(--system-blue);
+}
+.tile[data-metric="breakfast"],
+.tile[data-metric="first"] {
+  --tile-color: var(--system-orange);
+}
+.tile[data-metric="lunch"] {
+  --tile-color: var(--system-green);
+}
+.tile[data-metric="dinner"],
+.tile[data-metric="earliest"] {
+  --tile-color: var(--system-indigo);
+}
+.tile[data-metric="frequent"] {
+  --tile-color: var(--system-green);
+}
+.tile[data-metric="spent"] {
+  --tile-color: var(--system-cyan);
+}
+.tile[data-metric="max"] {
+  --tile-color: var(--system-pink);
+}
+.tile[data-metric="peak"] {
+  --tile-color: var(--system-purple);
+}
+.tile-value {
+  color: var(--tile-color);
+}
+
+@media (max-width: 680px) {
+  .dots {
+    padding: 0 5px;
+  }
+  .poster {
+    padding-bottom: 32px;
+  }
+  .heading .art {
+    width: 104px;
+  }
+}
+.arc {
+  stroke-opacity: var(--heat);
+}
+.arc.active {
+  stroke-opacity: calc(0.62 + 0.38 * var(--heat));
+}
+
+#summary {
+  background: color-mix(in srgb, var(--section) 72%, transparent);
 }

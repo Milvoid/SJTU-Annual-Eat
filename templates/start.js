@@ -5,6 +5,14 @@ const shell = document.querySelector(".shell"),
 const windows = /Windows/i.test(navigator.platform + " " + navigator.userAgent);
 if (windows) document.documentElement.classList.add("windows");
 const pasteHint = windows ? "paste_hint_win" : "paste_hint_mac";
+// Use the actual shortcut supplied by the localized hint for the keycap glyphs.
+const chord = copy[pasteHint].match(/(⌘|Ctrl)\+?(V)/);
+if (chord) {
+  const modifier = document.querySelector(".keys .modifier");
+  modifier.textContent = chord[1];
+  modifier.classList.toggle("key-ctrl", windows);
+  document.querySelector(".keys .letter").textContent = chord[2];
+}
 let state = "welcome",
   busy = false,
   lastFocus = 0;
@@ -82,11 +90,7 @@ function show(next, key) {
   });
   if (old !== next) {
     appear(document.querySelector(".content"));
-    draw(
-      document.querySelector("[data-art]:not([hidden]) svg"),
-      0,
-      next === "progress",
-    );
+    draw(document.querySelector("[data-art]:not([hidden]) svg"));
   }
 }
 function toggle(button, id) {
@@ -178,6 +182,11 @@ function nudge() {
   )
     return;
   lastFocus = performance.now();
+  animateNode(
+    document.querySelector(".key-flash"),
+    [{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0 }],
+    { duration: 340, easing: smallSpring },
+  );
   document
     .querySelectorAll(".keys .key")
     .forEach((key) =>
@@ -188,7 +197,7 @@ function nudge() {
           { transform: "translateY(2px)" },
           { transform: "translateY(0)" },
         ],
-        { duration: 340 },
+        { duration: 340, easing: smallSpring },
       ),
     );
 }
@@ -234,6 +243,9 @@ async function generate(kind, body) {
     }
     consume(buffer);
     if (ready) {
+      const glow = getComputedStyle(card, "::before").opacity;
+      card.style.setProperty("--exit-glow", glow);
+      shell.classList.add("finishing");
       const frames = [
         { opacity: 1, transform: "scale(1)" },
         { opacity: 0, transform: "scale(1.025)" },

@@ -1,108 +1,64 @@
-{{define "plate"}}<svg class="art plate" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M9 85 C8 69 39 55 78 55 C119 53 151 64 153 81 C155 98 125 111 83 113 C43 114 12 104 9 85Z"/>
-  <path class="fine" pathLength="1" d="M17 85 C22 100 47 106 79 106 M111 101 Q131 98 139 88"/>
-  <path class="oat" pathLength="1" d="M56 83 Q67 85 85 81 L83 89 Q70 94 57 89Z"/>
-  <path class="paper" pathLength="1" d="M32 54 Q63 60 108 51 C104 72 94 84 76 88 Q65 90 56 85 C44 81 36 70 32 54Z"/>
-  <path class="paper" pathLength="1" d="M32 54 C32 48 50 44 72 44 C91 43 107 46 108 51 C106 57 87 61 68 61 C49 61 33 59 32 54Z"/>
-  <path class="fine" pathLength="1" d="M42 54 Q65 47 98 50 M42 67 Q46 74 51 77"/>
-  <path class="oat" pathLength="1" d="M97 88 L145 34 Q146 32 148 34 L102 92Z M105 94 L155 43 Q158 42 157 45 L109 98Z"/>
-  <path class="paper" pathLength="1" d="M9 88 Q28 87 48 86 L51 109 Q32 112 11 111Z"/>
-  <path class="fine" pathLength="1" d="M15 96 Q26 95 33 95 M16 102 L25 102 M38 92 Q44 91 44 97 Q40 101 37 96Z"/>
-  <path class="accent" pathLength="1" d="M74 38 C84 29 65 27 74 15"/>
+{{define "definitions"}}<svg class="symbol-defs" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="blue-indigo" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="52" y2="56"><stop style="stop-color:var(--system-blue)"/><stop offset="1" style="stop-color:var(--system-indigo)"/></linearGradient>
+  <linearGradient id="indigo-blue" href="#blue-indigo"><stop style="stop-color:var(--system-indigo)"/><stop offset="1" style="stop-color:var(--system-blue)"/></linearGradient>
+  <linearGradient id="green-cyan" href="#blue-indigo"><stop style="stop-color:var(--system-green)"/><stop offset="1" style="stop-color:var(--system-cyan)"/></linearGradient>
+  <linearGradient id="orange-pink" href="#blue-indigo"><stop style="stop-color:var(--system-orange)"/><stop offset="1" style="stop-color:var(--system-pink)"/></linearGradient>
+  <linearGradient id="pink-purple" href="#blue-indigo"><stop style="stop-color:var(--system-pink)"/><stop offset="1" style="stop-color:var(--system-purple)"/></linearGradient>
+</defs></svg>{{end}}
+
+{{define "bowl-body"}}
+  <path class="tint" d="M9 28H55A23 19 0 0 1 9 28Z"/>
+  <path pathLength="1" d="M9 28H55A23 19 0 0 1 9 28Z"/>
+  <path pathLength="1" d="M25 49H39"/>
+{{end}}
+{{define "plate"}}<svg class="art plate" viewBox="0 0 64 64" aria-hidden="true">
+  {{template "bowl-body"}}
+  <g class="steam"><path pathLength="1" d="M23 21C27 15 19 15 23 9"/><path pathLength="1" d="M32 19C36 13 28 13 32 7"/><path pathLength="1" d="M41 21C45 15 37 15 41 9"/></g>
+  <g transform="rotate(-5 32 56)"><path pathLength="1" d="M10 55H54"/><path pathLength="1" d="M10 60H54"/></g>
 </svg>{{end}}
-{{define "filling"}}<svg class="art filling" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M9 85 C8 69 39 55 78 55 C119 53 151 64 153 81 C155 98 125 111 83 113 C43 114 12 104 9 85Z"/>
-  <path class="paper" pathLength="1" d="M32 54 Q63 60 108 51 C104 72 94 84 76 88 Q65 90 56 85 C44 81 36 70 32 54Z"/>
-  <path class="fine" pathLength="1" d="M43 64 Q67 72 99 61 M46 70 Q73 77 94 68 M51 77 Q70 82 89 75 M57 83 Q70 86 82 81"/>
-  <path class="paper" pathLength="1" d="M32 54 C32 48 50 44 72 44 C91 43 107 46 108 51 C106 57 87 61 68 61 C49 61 33 59 32 54Z"/>
-  <path class="accent" pathLength="1" d="M37 53 Q66 42 100 50"/>
+{{define "filling"}}<svg class="art filling" viewBox="0 0 64 64" aria-hidden="true">
+  <defs><clipPath id="bowl-interior"><path d="M9 25H55A23 23 0 0 1 9 25Z"/></clipPath></defs>
+  <g clip-path="url(#bowl-interior)"><rect class="tint" x="9" y="25" width="46" height="23"/>
+    <g class="liquid"><rect class="solid" x="9" y="25" width="46" height="23"/><path class="glint" d="M22 45L35 27"/></g>
+  </g>
+  <path pathLength="1" d="M9 25H55A23 23 0 0 1 9 25Z"/><path pathLength="1" d="M24 51H40"/>
 </svg>{{end}}
-{{define "keys"}}<svg class="art keys" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M9 32 Q78 28 147 32 L149 57 Q81 55 10 59Z"/>
-  <path class="fine" pathLength="1" d="M18 43 L25 43 M31 42 L35 42 M48 43 Q72 41 113 43"/>
-  <path class="paper" pathLength="1" d="M34 68 Q49 66 68 67 L69 98 Q52 101 35 99Z"/>
-  <path class="oat key" pathLength="1" d="M81 65 Q99 63 116 64 L118 96 Q99 98 82 95Z"/>
-  <path class="fine mac" pathLength="1" d="M46 78 C38 77 40 86 46 82 L57 82 C64 82 62 74 57 77 L57 90 C62 96 68 86 57 86 L46 86 C39 85 40 94 45 91Z"/>
-  <path class="fine win" pathLength="1" d="M41 80 Q34 77 35 84 Q35 89 41 87 M43 79 L43 86 Q43 88 46 87 M42 81 L46 81 M48 88 L48 81 Q50 79 52 81 M55 77 L55 88"/>
-  <path class="fine key" pathLength="1" d="M92 74 L99 88 L107 73"/>
-  <path class="accent key" pathLength="1" d="M85 91 Q99 93 114 90"/>
+{{define "keys"}}<svg class="art keys" viewBox="0 0 70 64" aria-hidden="true">
+  <g><rect class="key-shell" x="3" y="18" width="28" height="28" rx="6" pathLength="1"/><text class="key-label modifier" x="17" y="35.5"></text></g>
+  <g class="key"><rect class="key-shell" x="39" y="18" width="28" height="28" rx="6" pathLength="1"/><rect class="key-flash" x="39" y="18" width="28" height="28" rx="6"/><text class="key-label letter" x="53" y="35.5"></text></g>
 </svg>{{end}}
-{{define "book"}}<svg class="art book" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M15 40 Q48 27 77 42 Q110 28 142 33 L147 100 Q112 96 82 111 Q52 98 19 104Z"/>
-  <path class="paper" pathLength="1" d="M20 34 Q51 23 78 38 Q104 23 139 28 L143 93 Q108 88 82 105 Q53 92 22 98Z"/>
-  <path class="fine" pathLength="1" d="M78 38 Q80 67 82 99 M30 45 Q52 39 63 45 M30 54 Q43 50 56 52 M31 77 Q51 73 66 80 M91 78 Q111 70 134 72 M90 86 Q106 81 120 80"/>
-  <path class="line" pathLength="1" d="M89 67 L99 57 L108 60 L119 43 L129 50"/>
-  <path class="point" pathLength="1" d="M116 43 Q115 39 119 39 Q124 39 123 44 Q122 48 118 46Z"/>
+
+{{define "calendar-shell"}}
+  <rect class="tint" x="11" y="13" width="42" height="12" rx="4"/>
+  <rect x="11" y="13" width="42" height="42" rx="8" pathLength="1"/>
+  <path pathLength="1" d="M12 25H52M22 9V17M42 9V17"/>
+{{end}}
+{{define "grid-symbol"}}{{template "calendar-shell"}}
+  <g class="solid"><circle cx="21" cy="34" r="2"/><circle cx="32" cy="34" r="2"/><circle cx="43" cy="34" r="2"/><circle cx="21" cy="44" r="2"/><circle cx="32" cy="44" r="2"/><circle cx="43" cy="44" r="2"/></g>
+{{end}}
+{{define "book"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "grid-symbol"}}</svg>{{end}}
+{{define "calendar"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "calendar-shell"}}<path pathLength="1" d="M27 36L33 32V47"/></svg>{{end}}
+
+{{define "map"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="soft" pathLength="1" d="M12 55H36A8 8 0 0 0 36 39H29A5 5 0 0 1 29 29H34"/>
+  <path class="tint" d="M38 38C35 34 25 24 25 18A13 13 0 0 1 51 18C51 24 41 34 38 38Z"/>
+  <path pathLength="1" d="M38 38C35 34 25 24 25 18A13 13 0 0 1 51 18C51 24 41 34 38 38Z"/>
+  <circle cx="38" cy="18" r="4.5" pathLength="1"/><circle class="solid" cx="12" cy="55" r="3"/>
 </svg>{{end}}
-{{define "dial"}}<svg class="art dial" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="paper" pathLength="1" d="M38 63 C38 38 57 23 81 23 C105 22 125 39 126 63 C127 87 107 104 82 105 C57 106 38 88 38 63Z"/>
-  <path class="fine" pathLength="1" d="M81 30 L81 36 M119 63 L113 63 M82 98 L82 91 M45 64 L52 64 M56 39 L60 43 M106 39 L102 43 M108 86 L104 82 M57 87 L61 83"/>
-  <path class="accent" pathLength="1" d="M65 50 L82 65 L103 53"/>
+{{define "stack"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="tint" d="M8 15H49A20.5 16 0 0 1 8 15Z"/>
+  <path pathLength="1" d="M8 15H49A20.5 16 0 0 1 8 15Z"/>
+  <path pathLength="1" d="M15 33H56A20.5 16 0 0 1 15 33Z"/><path pathLength="1" d="M29 52H42"/>
 </svg>{{end}}
-{{define "map"}}<svg class="art map" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="paper" pathLength="1" d="M19 33 L56 25 L96 36 L138 26 L144 93 L102 104 L60 94 L23 105Z"/>
-  <path class="fine" pathLength="1" d="M56 26 L60 94 M96 37 L102 103 M22 58 Q49 51 65 63 T105 62 Q119 54 139 51 M31 98 Q50 77 66 80 Q100 83 115 35 M29 43 L38 41 L41 48 L31 50Z M112 81 L128 76 L131 84 L116 89Z"/>
-  <path class="accent" pathLength="1" d="M80 65 C77 55 68 53 71 43 C74 32 92 33 94 44 C96 52 85 59 80 65Z M79 46 Q82 40 86 45 Q87 51 81 50Z"/>
+{{define "alarm"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <circle class="tint" cx="32" cy="33" r="17"/>
+  <circle cx="32" cy="33" r="19" pathLength="1"/>
+  <path pathLength="1" d="M32 21V33L40 38M12 16A11 11 0 0 1 23 8M41 8A11 11 0 0 1 52 16M20 49L16 55M44 49L48 55"/>
 </svg>{{end}}
-{{define "calendar"}}<svg class="art calendar" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M34 31 L115 24 L120 94 L41 107Z"/>
-  <path class="paper" pathLength="1" d="M38 26 Q73 23 118 26 L117 92 L109 90 L103 96 L95 92 L89 98 L82 94 L75 99 L66 95 L59 100 L51 96 L38 99Z"/>
-  <path class="fine" pathLength="1" d="M39 43 Q75 40 116 43 M51 19 Q49 16 48 21 L49 32 M94 18 Q92 14 91 20 L92 31"/>
-  <path class="line" pathLength="1" d="M73 63 L80 56 L80 80 M72 80 L89 79"/>
-  <path class="accent" pathLength="1" d="M96 60 C101 73 91 86 77 87 C64 89 57 78 60 66 Q65 50 86 51"/>
-</svg>{{end}}
-{{define "stack"}}<svg class="art stack" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M31 66 Q67 74 118 62 Q111 93 84 99 Q50 106 31 66Z"/>
-  <path class="fine" pathLength="1" d="M35 68 Q76 81 114 66 M55 94 Q73 103 90 97"/>
-  <path class="paper" pathLength="1" d="M32 54 Q63 60 108 51 C104 72 94 84 76 88 Q65 90 56 85 C44 81 36 70 32 54Z"/>
-  <path class="paper" pathLength="1" d="M32 54 C32 48 50 44 72 44 C91 43 107 46 108 51 C106 57 87 61 68 61 C49 61 33 59 32 54Z"/>
-  <path class="accent" pathLength="1" d="M37 53 Q72 63 104 52"/>
-</svg>{{end}}
-{{define "alarm"}}<svg class="art alarm" viewBox="0 0 164 128" aria-hidden="true" focusable="false">
-  <path class="wash" pathLength="1" d="M22 75 C17 53 39 28 73 27 Q102 22 127 37 C157 53 147 92 122 105 Q87 124 47 111 C30 106 24 94 22 75Z"/>
-  <path class="oat" pathLength="1" d="M34 42 Q28 30 40 24 Q52 16 60 28Z M103 28 Q113 17 125 28 Q133 36 125 42Z"/>
-  <path class="line" pathLength="1" d="M47 40 L52 45 M112 38 L106 44 M55 97 L48 108 M105 95 L113 106"/>
-  <path class="paper" pathLength="1" d="M38 63 C38 38 57 23 81 23 C105 22 125 39 126 63 C127 87 107 104 82 105 C57 106 38 88 38 63Z"/>
-  <path class="fine" pathLength="1" d="M81 30 L81 36 M119 63 L113 63 M82 98 L82 91 M45 64 L52 64 M56 39 L60 43 M106 39 L102 43 M108 86 L104 82 M57 87 L61 83"/>
-  <path class="line" pathLength="1" d="M80 42 L82 65 L98 72"/>
-  <path class="accent" pathLength="1" d="M76 17 Q81 15 87 17 L87 21 L76 22Z"/>
-</svg>{{end}}
-{{define "mini-book"}}<svg class="art mini-book" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="paper" pathLength="1" d="M20 34 Q51 23 78 38 Q104 23 139 28 L143 93 Q108 88 82 105 Q53 92 22 98Z"/>
-  <path class="fine" pathLength="1" d="M78 39 L81 96 M35 52 Q47 48 61 52 M90 69 L105 55 L114 60 L127 42"/>
-  <path class="point" pathLength="1" d="M123 42 Q122 36 128 36 Q134 37 132 42 Q130 48 125 46Z"/>
-</svg>{{end}}
-{{define "mini-map"}}<svg class="art mini-map" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="paper" pathLength="1" d="M19 33 L56 25 L96 36 L138 26 L144 93 L102 104 L60 94 L23 105Z"/>
-  <path class="fine" pathLength="1" d="M57 29 L61 91 M28 75 Q59 52 89 69 Q118 76 134 48"/>
-  <path class="point" pathLength="1" d="M96 58 C91 50 85 47 89 40 C94 32 106 35 106 43 Q106 50 96 58Z"/>
-</svg>{{end}}
-{{define "mini-bowl"}}<svg class="art mini-bowl" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="paper" pathLength="1" d="M32 54 Q63 60 108 51 C104 72 94 84 76 88 Q65 90 56 85 C44 81 36 70 32 54Z"/>
-  <path class="paper" pathLength="1" d="M32 54 C32 48 50 44 72 44 C91 43 107 46 108 51 C106 57 87 61 68 61 C49 61 33 59 32 54Z"/>
-  <path class="point" pathLength="1" d="M69 38 Q64 33 70 28 Q76 30 73 35Z"/>
-</svg>{{end}}
-{{define "mini-stack"}}<svg class="art mini-stack" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="oat" pathLength="1" d="M31 66 Q67 74 118 62 Q111 93 84 99 Q50 106 31 66Z"/>
-  <path class="paper" pathLength="1" d="M32 54 Q63 60 108 51 C104 72 94 84 76 88 Q65 90 56 85 C44 81 36 70 32 54Z"/>
-  <path class="paper" pathLength="1" d="M32 54 C32 48 50 44 72 44 C91 43 107 46 108 51 C106 57 87 61 68 61 C49 61 33 59 32 54Z"/>
-  <path class="point" pathLength="1" d="M87 52 Q86 47 91 47 Q97 48 94 53 Q91 57 87 52Z"/>
-</svg>{{end}}
-{{define "mini-calendar"}}<svg class="art mini-calendar" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="paper" pathLength="1" d="M38 26 Q73 23 118 26 L117 92 L109 90 L103 96 L95 92 L89 98 L82 94 L75 99 L66 95 L59 100 L51 96 L38 99Z"/>
-  <path class="fine" pathLength="1" d="M41 42 Q75 40 115 42 M74 61 L81 55 L81 80"/>
-  <path class="point" pathLength="1" d="M92 74 Q92 68 98 69 Q103 71 100 76 Q96 80 92 74Z"/>
-</svg>{{end}}
-{{define "mini-clock"}}<svg class="art mini-clock" viewBox="16 12 128 104" aria-hidden="true" focusable="false">
-  <path class="paper" pathLength="1" d="M38 63 C38 38 57 23 81 23 C105 22 125 39 126 63 C127 87 107 104 82 105 C57 106 38 88 38 63Z"/>
-  <path class="line" pathLength="1" d="M81 38 L81 63 L102 72"/>
-  <path class="point" pathLength="1" d="M76 64 Q76 58 82 58 Q88 59 86 65 Q82 70 76 64Z"/>
-</svg>{{end}}
+
+{{define "mini-book"}}{{template "book"}}{{end}}
+{{define "mini-calendar"}}{{template "calendar"}}{{end}}
+{{define "mini-map"}}{{template "map"}}{{end}}
+{{define "mini-stack"}}{{template "stack"}}{{end}}
+{{define "mini-clock"}}{{template "alarm"}}{{end}}
+{{define "mini-bowl"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "bowl-body"}}<path pathLength="1" d="M32 21C36 15 28 15 32 9"/></svg>{{end}}
