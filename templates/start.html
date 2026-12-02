@@ -1,10 +1,11 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>{{.Title}}</title>
-<style>{{css "shared"}}{{css "start"}}</style></head><body>{{art "definitions"}}<div class="light" aria-hidden="true"><i data-palette="base" class="on"></i></div>
+<style>{{css "shared"}}{{css "material"}}{{css "start"}}</style></head><body>{{art "definitions"}}<div class="mesh" aria-hidden="true"><i data-scene="cover"></i></div>
+<div class="pointer-window" aria-hidden="true"><div class="pointer-light"><i data-scene="cover"></i></div></div><div class="grain" aria-hidden="true"></div>
 <main class="start"><div class="shell"><div class="artboard">
  <div data-art="welcome">{{art "plate"}}</div><div data-art="paste" hidden>{{art "keys"}}</div><div data-art="progress" hidden>{{art "filling"}}</div>
-</div><div class="start-card"><div class="surface card"></div><div class="content">
+</div><div class="start-card"><div class="surface card"></div><div class="wave-window" aria-hidden="true"><i></i></div><div class="content">
  <h1>{{.Title}}</h1><div aria-live="polite" aria-atomic="true"><p id="message">{{if .Empty}}{{word "start.error_empty"}}{{else}}{{word "start.subtitle"}}{{end}}</p></div>
  <div data-panel="welcome"><button class="primary" id="login">{{word "start.login_button"}}</button>
  <div class="utilities"><button aria-expanded="false" aria-controls="range" id="range-toggle">{{word "start.range_toggle"}}</button>
@@ -18,4 +19,4 @@
  <div data-panel="progress" hidden></div>
  <div data-panel="error" hidden><button class="primary" id="retry">{{word "start.retry_login"}}</button><details><summary>{{word "start.details"}}</summary><output id="detail"></output></details></div>
 </div></div></div></main>
-<script>const copy={{.Copy}};</script><script>{{js "shared"}}{{js "start"}}</script></body></html>
+<script>const copy={{.Copy}};</script><script>{{js "shared"}}{{js "material"}}{{js "start"}}</script></body></html>

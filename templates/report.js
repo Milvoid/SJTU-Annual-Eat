@@ -31,7 +31,9 @@ marks.forEach((mark, i) => {
     sections[i].scrollIntoView();
   });
 });
-const light = document.querySelector(".light");
+const meshFields = [...document.querySelector(".mesh").children];
+const lampFields = [...pointerLight.children];
+let lastScene = -1;
 let current = -1;
 function selectSection(next) {
   if (current === next) return;
@@ -40,13 +42,40 @@ function selectSection(next) {
       ? mark.setAttribute("aria-current", "location")
       : mark.removeAttribute("aria-current"),
   );
-  for (const field of light.children) {
-    field.classList.toggle(
-      "on",
-      field.dataset.palette === sections[next].dataset.palette,
-    );
-  }
   current = next;
+}
+// Both mesh stops share the same geometry in every chapter. Compositing the
+// incoming opaque mesh over the outgoing one interpolates their pixels linearly.
+function paintScene(y, section) {
+  let index = section,
+    t = 0;
+  if (!motion.matches) {
+    const height = innerHeight;
+    index = 0;
+    while (
+      index + 1 < sectionTops.length &&
+      sectionTops[index + 1] <= y + 0.18 * height
+    )
+      index++;
+    if (index + 1 < sectionTops.length) {
+      t = Math.max(
+        0,
+        Math.min(
+          1,
+          (y + 0.82 * height - sectionTops[index + 1]) / (0.64 * height),
+        ),
+      );
+    }
+  }
+  if (lastScene === index + t) return;
+  lastScene = index + t;
+  for (let k = 0; k < meshFields.length; k++) {
+    const value = String(k === index ? 1 : k === index + 1 ? t : 0);
+    if (meshFields[k].style.opacity !== value) {
+      meshFields[k].style.opacity = value;
+      lampFields[k].style.opacity = value;
+    }
+  }
 }
 const steps = [...document.querySelectorAll(".step")];
 const centers = [...document.querySelectorAll(".ring-value")];
@@ -80,6 +109,7 @@ function update() {
   )
     section++;
   selectSection(section);
+  paintScene(y, section);
   let i = 0;
   while (i + 1 < steps.length && y >= positions[i + 1]) i++;
   const j = Math.min(i + 1, steps.length - 1);
@@ -114,6 +144,7 @@ window.addEventListener(
 );
 new ResizeObserver(measure).observe(document.body);
 window.addEventListener("resize", measure);
+motion.addEventListener("change", measure);
 measure();
 
 let entryChapter = null;
@@ -202,7 +233,7 @@ const reveal = new IntersectionObserver(
         });
       } else if (target.matches(".ring")) {
         target.querySelectorAll("svg g").forEach((hour, index) => {
-          for (const arc of hour.children) {
+          for (const arc of hour.querySelectorAll(".arc")) {
             arc.style.strokeDasharray = "1 2";
             animateNode(
               arc,
@@ -285,3 +316,95 @@ if (location.protocol === "file:") {
     regen.setAttribute("aria-disabled", "true");
   }
 } else keepAlive();
+
+// Hit surfaces stay still: only the column inside each button is displaced.
+const bars = document.querySelector(".bars");
+let magnetFrame = 0,
+  magnetX = 0;
+function clearBars() {
+  cancelAnimationFrame(magnetFrame);
+  magnetFrame = 0;
+  for (const month of months) {
+    month.style.removeProperty("--lift");
+    month.style.removeProperty("--boost");
+  }
+}
+bars.addEventListener(
+  "pointermove",
+  (event) => {
+    if (!finePointer.matches || motion.matches || event.pointerType === "touch")
+      return;
+    magnetX = event.clientX;
+    if (magnetFrame) return;
+    magnetFrame = requestAnimationFrame(() => {
+      magnetFrame = 0;
+      const rects = months.map((el) => el.getBoundingClientRect());
+      rects.forEach((rect, i) => {
+        const distance = Math.abs(magnetX - rect.left - rect.width / 2);
+        const weight = Math.max(0, 1 - distance / (rect.width * 1.35));
+        months[i].style.setProperty("--lift", -4 * weight + "px");
+        months[i].style.setProperty("--boost", String(0.48 * weight));
+      });
+    });
+  },
+  { passive: true },
+);
+bars.addEventListener("pointerleave", clearBars);
+
+const ring = document.querySelector(".ring"),
+  probe = ring.querySelector(".ring-probe");
+let inspected;
+function clearHour() {
+  inspected?.classList.remove("inspecting");
+  inspected = null;
+  probe.hidden = true;
+}
+ring.addEventListener("pointerover", (event) => {
+  const hour = event.target.closest("g[data-visits]");
+  if (!hour || event.pointerType === "touch" || !finePointer.matches) {
+    clearHour();
+    return;
+  }
+  if (hour === inspected) return;
+  clearHour();
+  inspected = hour;
+  hour.classList.add("inspecting");
+  probe.querySelector("b").textContent = hour.dataset.visits;
+  probe.querySelector("small").textContent = hour.dataset.time;
+  probe.hidden = false;
+});
+ring.addEventListener("pointerleave", clearHour);
+
+const ranking = document.querySelector(".ranking");
+function clearRow() {
+  ranking.classList.remove("tracking");
+}
+ranking.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "touch" || !finePointer.matches || motion.matches)
+    return;
+  const row = event.target.closest(".rank");
+  if (!row || row.contains(event.relatedTarget)) return;
+  const rect = row.getBoundingClientRect();
+  ranking.style.setProperty(
+    "--row-y",
+    rect.top - ranking.getBoundingClientRect().top + "px",
+  );
+  ranking.style.setProperty("--row-scale", rect.height / 50);
+  ranking.classList.add("tracking");
+});
+ranking.addEventListener("pointerleave", clearRow);
+function resetChartHover() {
+  clearBars();
+  clearHour();
+  clearRow();
+}
+motion.addEventListener("change", resetChartHover);
+finePointer.addEventListener("change", resetChartHover);
+window.addEventListener("blur", resetChartHover);
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    if (event.pointerType === "touch") resetChartHover();
+  },
+  { passive: true },
+);

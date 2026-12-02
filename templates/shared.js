@@ -49,21 +49,6 @@ function draw(svg, delay = 0) {
     });
   });
 }
-if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
-  document.addEventListener(
-    "pointermove",
-    (event) => {
-      const card =
-        event.target.closest(".card") ||
-        event.target.closest(".start-card")?.querySelector(".surface");
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--x", event.clientX - rect.left + "px");
-      card.style.setProperty("--y", event.clientY - rect.top + "px");
-    },
-    { passive: true },
-  );
-}
 function keepAlive() {
   if (location.protocol === "file:") return;
   const ping = () => {

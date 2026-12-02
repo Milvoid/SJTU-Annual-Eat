@@ -1,8 +1,9 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<title>{{.Title}}</title><style>{{css "shared"}}{{css "report"}}</style></head>
-<body>{{art "definitions"}}<div class="light" aria-hidden="true"><i data-palette="base" class="on"></i><i data-palette="day"></i><i data-palette="place"></i><i data-palette="first"></i></div>
+<title>{{.Title}}</title><style>{{css "shared"}}{{css "material"}}{{css "report"}}</style></head>
+<body>{{art "definitions"}}<div class="mesh" aria-hidden="true"><i data-scene="cover"></i><i data-scene="year"></i><i data-scene="day"></i><i data-scene="place"></i><i data-scene="moments"></i><i data-scene="summary"></i></div>
+<div class="pointer-window" aria-hidden="true"><div class="pointer-light"><i data-scene="cover"></i><i data-scene="year"></i><i data-scene="day"></i><i data-scene="place"></i><i data-scene="moments"></i><i data-scene="summary"></i></div></div><div class="grain" aria-hidden="true"></div>
 <nav class="dots"><a href="#cover" aria-label="{{word "nav.cover"}}"><i></i></a><a href="#year" aria-label="{{word "nav.year"}}"><i></i></a><a href="#day" aria-label="{{word "nav.day"}}"><i></i></a><a href="#place" aria-label="{{word "nav.place"}}"><i></i></a><a href="#moments" aria-label="{{word "nav.moments"}}"><i></i></a><a href="#summary" aria-label="{{word "nav.summary"}}"><i></i></a></nav>
 <main>
 <section data-palette="base" id="cover" class="cover chapter" aria-labelledby="cover-title">
@@ -23,8 +24,9 @@
  {{if .DayNote}}<p>{{.DayNote}}</p>{{end}}
  <div class="day-story"><div class="ring-sticky"><div class="ring">
  <svg viewBox="0 0 420 420" aria-hidden="true"><circle class="guide" cx="210" cy="210" r="141"/><circle class="guide" cx="210" cy="210" r="190"/>
- {{range .Hours}}<g style="--heat:{{.Intensity}}"><path class="arc" pathLength="1" d="{{.D}}"/><path class="arc active" pathLength="1" data-hour="{{.Hour}}" d="{{.D}}"/></g>{{end}}</svg>
+ {{range .Hours}}<g data-visits="{{.Count}}" data-time="{{printf "%02d:00" .Hour}}" style="--heat:{{.Intensity}}"><path class="arc-glow" d="{{.D}}"/><path class="arc" pathLength="1" d="{{.D}}"/><path class="arc active" pathLength="1" data-hour="{{.Hour}}" d="{{.D}}"/><path class="arc-hit" d="{{.D}}"/></g>{{end}}</svg>
  <div class="ticks" aria-hidden="true"><i>00</i><i>06</i><i>12</i><i>18</i></div>
+ <div class="ring-probe" hidden aria-hidden="true"><b></b><small></small></div>
  {{range .Steps}}<div class="ring-value" aria-hidden="true"><b>{{.Value}}</b><small>{{.Label}}</small></div>{{end}}
  </div></div><div class="steps">{{range .Steps}}
  <article class="step" data-begin="{{.Begin}}" data-end="{{.End}}"><div><h3>{{.Label}}</h3><span class="sr">{{.Value}}</span>{{if not $.DayNote}}<p>{{.Line}}</p>{{end}}</div></article>
@@ -55,4 +57,4 @@
  <button id="export">{{word "summary.export"}}</button><a class="button" id="regenerate" href="/" data-origin="{{.Origin}}">{{word "summary.regenerate"}}</a></div>
  <p>{{word "summary.credits"}} <a href="{{word "summary.project_url"}}" rel="noreferrer">{{word "summary.project_url"}}</a></p></footer></section>
 </main><div hidden id="backup">{{.Backup}}</div>
-<script>{{js "shared"}}{{js "report"}}</script></body></html>
+<script>{{js "shared"}}{{js "material"}}{{js "report"}}</script></body></html>

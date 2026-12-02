@@ -87,9 +87,9 @@ type dayStep struct {
 	Begin, End         int
 }
 type hourArc struct {
-	D         string
-	Intensity float64
-	Hour      int
+	D           string
+	Intensity   float64
+	Hour, Count int
 }
 type placeRow struct {
 	Nested               []placeRow
@@ -186,7 +186,7 @@ func (v *reportView) buildDay(r *analysis.ReportData) {
 		start, end := (float64(h)+0.19)*math.Pi/12-math.Pi/2, (float64(h)+0.81)*math.Pi/12-math.Pi/2
 		d := fmt.Sprintf("M %.3f %.3f A 168 168 0 0 1 %.3f %.3f", 210+168*math.Cos(start), 210+168*math.Sin(start), 210+168*math.Cos(end), 210+168*math.Sin(end))
 		count := r.TimeDistribution[strconv.Itoa(h)]
-		v.Hours = append(v.Hours, hourArc{d, 0.15 + 0.85*float64(count)/float64(maxCount), h})
+		v.Hours = append(v.Hours, hourArc{d, 0.15 + 0.85*float64(count)/float64(maxCount), h, count})
 	}
 	for _, m := range []struct {
 		key                      string

@@ -1,4 +1,5 @@
 .start {
+  overflow: clip;
   min-height: 100svh;
   display: grid;
   place-items: center;
@@ -26,7 +27,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--surface);
+
   transform-origin: center top;
 }
 .content {
@@ -128,9 +129,6 @@ input:not([type="file"]) {
     height: 180px;
   }
 }
-.start-card:hover .surface::before {
-  opacity: 1;
-}
 
 .start-card::before {
   content: "";
@@ -204,4 +202,19 @@ input:not([type="file"]) {
   .filling .glint {
     opacity: 0;
   }
+}
+.wave-window {
+  border-radius: var(--round);
+  z-index: 2;
+}
+.wave-window i {
+  position: absolute;
+  inset: -42%;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse closest-side,
+    transparent 69%,
+    color-mix(in srgb, var(--system-blue) 25%, transparent) 76%,
+    transparent 86%
+  );
 }

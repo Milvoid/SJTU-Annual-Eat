@@ -210,77 +210,6 @@ button,
   overflow: hidden;
   white-space: nowrap;
 }
-.light {
-  position: fixed;
-  inset: -12%;
-  z-index: -1;
-  pointer-events: none;
-  animation: drift 36s ease-in-out infinite alternate;
-}
-.light i {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse at 25% 25%,
-      color-mix(in srgb, var(--tone-a) var(--halo-a), transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse at 80% 70%,
-      color-mix(in srgb, var(--tone-b) var(--halo-b), transparent),
-      transparent 48%
-    );
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-.light i.on {
-  opacity: 1;
-}
-@keyframes drift {
-  from {
-    transform: translate(-3%, 2%);
-  }
-  to {
-    transform: translate(4%, -3%);
-  }
-}
-.card {
-  overflow: clip;
-  border-radius: var(--round);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  border: 1px solid var(--divider);
-  position: relative;
-  isolation: isolate;
-}
-@media (hover: hover) and (pointer: fine) {
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 480px;
-    height: 480px;
-    transform: translate(
-      calc(var(--x, -500px) - 240px),
-      calc(var(--y, -500px) - 240px)
-    );
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      240px circle at center,
-      var(--reflection),
-      transparent
-    );
-    opacity: 0;
-    transition: opacity 0.25s;
-  }
-  .card:hover::before {
-    opacity: 1;
-  }
-}
 .art {
   display: block;
   width: 132px;
@@ -386,12 +315,6 @@ button,
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(report-title) {
     animation: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card::before {
-    content: none;
   }
 }
 

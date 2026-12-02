@@ -211,7 +211,7 @@ figcaption,
   border-radius: 8px;
   font-size: 13px;
 }
-.month:is(:hover, :focus-visible, [aria-pressed="true"]) .tooltip {
+.month:is(:focus-visible, [aria-pressed="true"]) .tooltip {
   display: block;
 }
 .month:first-child .tooltip {
@@ -734,7 +734,7 @@ footer p a {
   }
   .ring-sticky {
     margin-inline: -18px;
-    background: linear-gradient(var(--background) 92%, transparent);
+    background: linear-gradient(var(--day-a) 92%, transparent);
     padding-bottom: 18px;
   }
   .rank strong.smaller {
@@ -856,6 +856,108 @@ footer p a {
   stroke-opacity: calc(0.62 + 0.38 * var(--heat));
 }
 
-#summary {
-  background: color-mix(in srgb, var(--section) 72%, transparent);
+.track {
+  transition: transform 0.36s var(--small-spring);
+  transform: translateY(var(--lift, 0px));
+}
+.column::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--white);
+  opacity: var(--boost, 0);
+  transition: opacity 0.26s;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(.touch-input) .month:hover .tooltip {
+    display: block;
+  }
+}
+.ranking {
+  position: relative;
+  isolation: isolate;
+}
+.ranking::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  z-index: -1;
+  border-radius: 12px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--tone-a) 13%, transparent) 25%,
+    color-mix(in srgb, var(--tone-b) 10%, transparent) 75%,
+    transparent
+  );
+  opacity: 0;
+  transform: translateY(var(--row-y, 0px)) scaleY(var(--row-scale, 1));
+  transform-origin: top;
+  transition:
+    transform 0.45s var(--small-spring),
+    opacity 0.24s;
+}
+.ranking.tracking::before {
+  opacity: 1;
+}
+.arc-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 24;
+  pointer-events: stroke;
+}
+.arc-glow {
+  stroke: var(--system-indigo);
+  stroke-width: 23;
+  filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+g.inspecting .arc-glow {
+  opacity: 0.75;
+}
+.ring-probe,
+.ticks,
+.ring-value {
+  pointer-events: none;
+}
+.ring-probe {
+  position: absolute;
+  inset: 25%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.ring-probe b {
+  font: 700 clamp(45px, 6vw, 82px)/1.15 var(--num);
+  letter-spacing: -0.02em;
+  color: var(--system-indigo);
+}
+.ring-probe small {
+  font-size: 14px;
+  color: var(--secondary-text);
+}
+.ring:has(.ring-probe:not([hidden])) .ring-value {
+  visibility: hidden;
+}
+@media (max-width: 680px) {
+  .ring-probe b {
+    font-size: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking::before,
+  .arc-glow {
+    display: none;
+  }
+  .track {
+    transform: none;
+  }
 }

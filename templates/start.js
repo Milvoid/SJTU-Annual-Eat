@@ -13,10 +13,11 @@ if (chord) {
   modifier.classList.toggle("key-ctrl", windows);
   document.querySelector(".keys .letter").textContent = chord[2];
 }
+let pasteWave;
 let state = "welcome",
   busy = false,
   lastFocus = 0;
-const message = (key) => copy[key] ?? "start." + key;
+const message = (key) => copy[key] ?? copy.error_network;
 function layout(change) {
   const before = card.getBoundingClientRect();
   change();
@@ -221,6 +222,17 @@ async function generate(kind, body) {
     function consume(line) {
       if (!line.trim()) return;
       const event = JSON.parse(line);
+      if (event.progress === "progress_auth" && state === "paste") {
+        pasteWave = animateNode(
+          document.querySelector(".wave-window i"),
+          [
+            { transform: "scale(.04)", opacity: 0 },
+            { opacity: 1, offset: 0.22 },
+            { transform: "scale(1.18)", opacity: 0 },
+          ],
+          { duration: 800, easing: "ease-out" },
+        );
+      }
       if (event.progress) {
         get("address").value = "";
         show("progress", event.progress);
@@ -243,6 +255,7 @@ async function generate(kind, body) {
     }
     consume(buffer);
     if (ready) {
+      if (pasteWave) await pasteWave.finished.catch(() => {});
       const glow = getComputedStyle(card, "::before").opacity;
       card.style.setProperty("--exit-glow", glow);
       shell.classList.add("finishing");
