@@ -1,9 +1,11 @@
 package analysis
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -64,68 +66,66 @@ type chartData struct {
 var (
 	// 与 Python 版保持一致的过滤关键词（去掉车牌号，改为归类为“班车”）
 	filterPatterns = []string{
-		"电瓶车", "游泳", "核减", "浴室", "教材科", "校医院", "充值",
+		"电瓶车", "游泳", "核减", "浴室", "教材科", "校医院", "充值", "充电桩",
 	}
 	filterRegex *regexp.Regexp
-	plateRegex  = regexp.MustCompile(`(?i)^沪[0-9A-Z]{4,7}$`)
+	plateRegex  = regexp.MustCompile(`(?i)^沪[0-9A-Z]{4,7}(?:[（(][^（）()]*[）)])?$`)
 	cstZone     = time.FixedZone("CST", 8*3600)
 )
 
 func init() {
-	filterRegex = regexp.MustCompile(stringsJoin(filterPatterns, "|"))
+	filterRegex = regexp.MustCompile(strings.Join(filterPatterns, "|"))
 }
 
-// GenerateReport 根据消费数据和模板生成报告 HTML。
-// eatPath: 原始消费数据 eat-data.json；tplContent: 模板内容；outPath: 输出 HTML 路径。
-func GenerateReport(eatPath string, tplContent []byte, outPath string) (string, error) {
-	records, err := loadEatData(eatPath)
+// Render generates an offline report in memory. A zero year infers the dominant year.
+func Render(raw, tplContent []byte, year int) ([]byte, error) {
+	records, err := decodeEatData(bytes.NewReader(raw))
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	if len(records) == 0 {
-		return "", fmt.Errorf("消费记录为空，无法生成报告")
+		return nil, fmt.Errorf("这段时间还没有可用于报告的消费记录")
 	}
-
 	report, err := buildReport(records)
+	if err != nil {
+		return nil, err
+	}
+	if year != 0 {
+		report.Year = year
+	}
+	tpl, err := template.New("report").Parse(string(tplContent))
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	if err := tpl.Execute(&out, report); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
+func GenerateReport(eatPath string, tplContent []byte, outPath string) (string, error) {
+	raw, err := os.ReadFile(eatPath)
 	if err != nil {
 		return "", err
 	}
-
-	if len(tplContent) == 0 {
-		return "", fmt.Errorf("模板内容为空")
-	}
-
-	tpl, err := template.New("report").Parse(string(tplContent))
+	report, err := Render(raw, tplContent, 0)
 	if err != nil {
-		return "", fmt.Errorf("解析模板失败: %w", err)
+		return "", err
 	}
-
-	outFile, err := os.Create(outPath)
-	if err != nil {
-		return "", fmt.Errorf("创建输出文件失败: %w", err)
+	if err := os.WriteFile(outPath, report, 0600); err != nil {
+		return "", err
 	}
-	defer outFile.Close()
-
-	if err := tpl.Execute(outFile, report); err != nil {
-		return "", fmt.Errorf("渲染模板失败: %w", err)
-	}
-
 	return outPath, nil
 }
 
-func loadEatData(path string) ([]eatEntity, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("打开数据文件失败: %w", err)
-	}
-	defer f.Close()
-
+func decodeEatData(r io.Reader) ([]eatEntity, error) {
 	var resp eatResponse
-	if err := json.NewDecoder(f).Decode(&resp); err != nil {
+	if err := json.NewDecoder(r).Decode(&resp); err != nil {
 		return nil, fmt.Errorf("解析 JSON 失败: %w", err)
 	}
 	if resp.Errno != 0 {
-		return nil, fmt.Errorf("数据 errno 非 0: %d %s", resp.Errno, resp.Error)
+		return nil, fmt.Errorf("数据返回错误，errno=%d", resp.Errno)
 	}
 
 	var records []eatEntity
@@ -159,7 +159,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 
 	var (
 		totalAmount float64
-		year        = time.Unix(records[0].PayTime, 0).In(cstZone).Year()
+		year        = inferYear(records)
 	)
 
 	merchantCount := map[string]int{}
@@ -189,7 +189,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 		hourCount[hourKey]++
 
 		dayKey := t.Format("2006-01-02")
-		if prev, ok := dayEarliest[dayKey]; !ok || timeUnixLess(r.PayTime, prev.PayTime) {
+		if prev, ok := dayEarliest[dayKey]; !ok || r.PayTime < prev.PayTime {
 			dayEarliest[dayKey] = r
 		}
 
@@ -278,7 +278,7 @@ func formatCN(t time.Time) string {
 
 func maxCount(m map[string]int) (key string, count int) {
 	for k, v := range m {
-		if v > count {
+		if v > count || v == count && (key == "" || k < key) {
 			key, count = k, v
 		}
 	}
@@ -287,7 +287,7 @@ func maxCount(m map[string]int) (key string, count int) {
 
 func maxAmount(m map[string]float64) (key string, amount float64) {
 	for k, v := range m {
-		if v > amount {
+		if v > amount || v == amount && (key == "" || k < key) {
 			key, amount = k, v
 		}
 	}
@@ -333,10 +333,6 @@ func earliestMeal(dayEarliest map[string]eatEntity) eatEntity {
 	return earliest
 }
 
-func timeUnixLess(a, b int64) bool {
-	return a < b
-}
-
 func toInt(s string) int {
 	i, _ := strconv.Atoi(s)
 	return i
@@ -349,13 +345,17 @@ func normalizeMerchant(name string) string {
 	return name
 }
 
-func stringsJoin(arr []string, sep string) string {
-	if len(arr) == 0 {
-		return ""
+// Ties prefer the newer year, so spillover from late December does not label the report.
+func inferYear(records []eatEntity) int {
+	counts := map[int]int{}
+	year, best := 0, 0
+	for _, r := range records {
+		counts[time.Unix(r.PayTime, 0).In(cstZone).Year()]++
 	}
-	res := arr[0]
-	for i := 1; i < len(arr); i++ {
-		res += sep + arr[i]
+	for y, n := range counts {
+		if n > best || n == best && y > year {
+			year, best = y, n
+		}
 	}
-	return res
+	return year
 }

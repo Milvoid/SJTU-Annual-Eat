@@ -1,225 +1,102 @@
 package getdata
 
 import (
-	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
 )
-
-// ---- 配置部分 ----
 
 const (
 	authorizationURL = "https://jaccount.sjtu.edu.cn/oauth2/authorize"
 	apiURL           = "https://api.sjtu.edu.cn/v1/unicode/transactions"
 	tokenURL         = "https://jaccount.sjtu.edu.cn/oauth2/token"
 	redirectURI      = "https://net.sjtu.edu.cn"
-
-	// 使用交我办的数据
-	clientID     = ""
-	clientSecret = ""
 )
 
-// ---- 类型定义 ----
+// Injected only when building; never store real credentials in source.
+var clientID = ""
+var clientSecret = ""
+var client = &http.Client{Timeout: 90 * time.Second}
 
-// OAuth 拿到的 token 响应
-type TokenResponse struct {
-	AccessToken string `json:"access_token"`
-	TokenType   string `json:"token_type"`
-	ExpiresIn   int    `json:"expires_in"`
-	Scope       string `json:"scope"`
-}
-
-// ---- 授权相关 ----
-
-// BuildAuthorizationURL 构造授权 URL
 func BuildAuthorizationURL(state string) (string, error) {
-	params := url.Values{}
-	params.Set("response_type", "code")
-	params.Set("client_id", clientID)
-	params.Set("redirect_uri", redirectURI)
-	params.Set("scope", "")
-	params.Set("state", state)
-
-	u, err := url.Parse(authorizationURL)
-	if err != nil {
-		return "", err
+	if clientID == "" || clientSecret == "" {
+		return "", errors.New("这个版本尚未配置登录，请使用已配置的构建，或导入已有数据")
 	}
-	u.RawQuery = params.Encode()
-	return u.String(), nil
+	q := url.Values{"response_type": {"code"}, "client_id": {clientID}, "redirect_uri": {redirectURI}, "scope": {""}, "state": {state}}
+	return authorizationURL + "?" + q.Encode(), nil
 }
 
-// 完全复刻 Python：打印 URL，让你去浏览器登录，
-// 然后在命令行粘贴重定向后的完整链接，解析出 code。
-func GetAuthorizationCodeInteractive() (string, error) {
-	authURL, err := BuildAuthorizationURL("")
-	if err != nil {
-		return "", err
+func ParseRedirect(raw, state string) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Scheme != "https" || u.Host != "net.sjtu.edu.cn" || u.User != nil || (u.Path != "" && u.Path != "/") {
+		return "", errors.New("复制的好像不是跳转后的地址，请复制登录后地址栏中的完整链接")
 	}
-
-	fmt.Println("\n请在浏览器中打开以下链接并登录:\n")
-	fmt.Println(authURL)
-	fmt.Println("\n登录完毕后，请稍等片刻至跳转到网络信息中心页面")
-	fmt.Println("此时复制浏览器地址栏中的完整链接，并粘贴到这里，按回车确认:\n")
-
-	reader := bufio.NewReader(os.Stdin)
-	redirectResponse, err := reader.ReadString('\n')
-	if err != nil {
-		return "", err
+	if u.Query().Get("error") != "" {
+		return "", errors.New("这次登录没有完成，请重新用 jAccount 登录")
 	}
-	redirectResponse = strings.TrimSpace(redirectResponse)
-
-	parsed, err := url.Parse(redirectResponse)
-	if err != nil {
-		return "", fmt.Errorf("无法解析你粘贴的 URL: %w", err)
-	}
-
-	q := parsed.Query()
-	code := q.Get("code")
+	code := u.Query().Get("code")
 	if code == "" {
-		return "", errors.New("没有在 URL 中找到 code 参数，请确认复制的是完整重定向后的链接")
+		return "", errors.New("地址里还没有授权码，请等登录完成后再复制一次")
 	}
-
+	if state == "" || u.Query().Get("state") != state {
+		return "", errors.New("这个地址不属于本次登录，请回到第一步重新登录")
+	}
 	return code, nil
 }
 
-// GetAccessToken 使用授权码换取 access_token（对应 Python get_access_token）
-func GetAccessToken(authorizationCode string) (*TokenResponse, error) {
-	form := url.Values{}
-	form.Set("grant_type", "authorization_code")
-	form.Set("code", authorizationCode)
-	form.Set("redirect_uri", redirectURI)
-
-	req, err := http.NewRequest("POST", tokenURL, strings.NewReader(form.Encode()))
+func Fetch(ctx context.Context, code string, begin, end int64) ([]byte, error) {
+	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {redirectURI}}
+	req, err := http.NewRequestWithContext(ctx, "POST", tokenURL, strings.NewReader(form.Encode()))
 	if err != nil {
-		return nil, err
+		return nil, errors.New("无法创建登录请求")
 	}
-
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.SetBasicAuth(clientID, clientSecret)
-
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, errors.New("暂时连接不上 jAccount，请检查网络后重新登录")
 	}
 	defer resp.Body.Close()
-
 	if resp.StatusCode != http.StatusOK {
-		body, _ := ioReadAllLimit(resp.Body, 4096)
-		return nil, fmt.Errorf("获取令牌失败: 状态码=%d, 响应=%s", resp.StatusCode, body)
+		return nil, fmt.Errorf("登录凭证未被接受（%d），请重新登录后复制新地址", resp.StatusCode)
 	}
-
-	var token TokenResponse
-	if err := json.NewDecoder(resp.Body).Decode(&token); err != nil {
-		return nil, err
+	var token struct {
+		AccessToken string `json:"access_token"`
 	}
-
-	if token.AccessToken == "" {
-		return nil, errors.New("返回中没有 access_token 字段")
+	if json.NewDecoder(resp.Body).Decode(&token) != nil || token.AccessToken == "" {
+		return nil, errors.New("未能取得登录凭证，请重新登录")
 	}
-
-	fmt.Println("\n成功获取访问令牌(Access Token):")
-	fmt.Println(token.AccessToken)
-	fmt.Println()
-
-	return &token, nil
-}
-
-// ---- 消费数据获取部分 ----
-
-// FetchEatData 拉取消费数据，并可选保存到 JSON 文件。
-// begin/end 采用 Unix 时间戳（秒）；如果 endUnix <= 0，则不带 endDate 参数。
-// filePath 为空字符串时不写文件；非空则类似 Python 版写入对应 JSON。
-func FetchEatData(accessToken string, beginUnix, endUnix int64, filePath string) (map[string]any, error) {
-	params := url.Values{}
-	params.Set("access_token", accessToken)
-	params.Set("channel", "")
-	params.Set("start", "0")
-	params.Set("beginDate", strconv.FormatInt(beginUnix, 10))
-	params.Set("status", "")
-	if endUnix > 0 {
-		params.Set("endDate", strconv.FormatInt(endUnix, 10))
-	}
-
-	u, err := url.Parse(apiURL)
+	q := url.Values{"access_token": {token.AccessToken}, "channel": {""}, "start": {"0"}, "beginDate": {strconv.FormatInt(begin, 10)}, "endDate": {strconv.FormatInt(end, 10)}, "status": {""}}
+	req, err = http.NewRequestWithContext(ctx, "GET", apiURL+"?"+q.Encode(), nil)
 	if err != nil {
-		return nil, err
+		return nil, errors.New("无法创建消费查询")
 	}
-	u.RawQuery = params.Encode()
-
-	fmt.Println("正在获取消费数据...")
-	fmt.Println("URL:", u.String())
-	resp, err := http.Get(u.String())
+	resp2, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("请求过程中发生错误，请检查网络及代理设置: %w", err)
+		return nil, errors.New("暂时无法读取消费记录，请检查网络后重试")
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		body, _ := ioReadAllLimit(resp.Body, 4096)
-		return nil, fmt.Errorf("请求失败，状态码: %d, 错误信息: %s", resp.StatusCode, body)
+	defer resp2.Body.Close()
+	if resp2.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("消费服务暂时没有响应（%d），请稍后重试", resp2.StatusCode)
 	}
-
-	// 用 map[string]any 接收完整 JSON，避免丢字段
-	var apiResp map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&apiResp); err != nil {
-		return nil, err
+	var raw json.RawMessage
+	if err := json.NewDecoder(http.MaxBytesReader(nil, resp2.Body, 32<<20)).Decode(&raw); err != nil {
+		return nil, errors.New("消费记录格式不正确或数据过大，请缩短日期范围后重试")
 	}
-
-	// 检查 errno 字段（和 Python 一样只看 errno 是否为 0）
-	if v, ok := apiResp["errno"]; ok {
-		if errno, ok2 := v.(float64); ok2 && int(errno) != 0 {
-			// 防止泄露 client_id/client_secret，这里只打印 errno
-			return nil, fmt.Errorf("API 错误: errno=%d", int(errno))
-		}
+	var status struct {
+		Errno int `json:"errno"`
 	}
-
-	fmt.Println("消费数据获取成功")
-
-	// 和 Python 一样，把整个响应 JSON 写到文件里
-	if filePath != "" {
-		if err := saveJSONPretty(filePath, apiResp); err != nil {
-			return nil, fmt.Errorf("消费数据已获取，但写入文件失败: %w", err)
-		}
-		fmt.Printf("\n消费数据已保存到 %s\n", filePath)
+	if json.Unmarshal(raw, &status) != nil {
+		return nil, errors.New("消费服务返回了无法识别的数据")
 	}
-
-	return apiResp, nil
-}
-
-// ---- 辅助函数 ----
-
-// saveJSONPretty 把 v 以缩进 JSON 写入文件（等价 Python 的 indent=4）
-func saveJSONPretty(filename string, v any) error {
-	f, err := os.Create(filename)
-	if err != nil {
-		return err
+	if status.Errno != 0 {
+		return nil, fmt.Errorf("消费服务返回错误（%d），请稍后重试", status.Errno)
 	}
-	defer f.Close()
-
-	enc := json.NewEncoder(f)
-	enc.SetIndent("", "    ")
-	return enc.Encode(v)
-}
-
-// ioReadAllLimit：简单限制一下错误输出长度，避免出特别长的 HTML
-func ioReadAllLimit(r io.Reader, limit int64) (string, error) {
-	if limit <= 0 {
-		limit = 4096
-	}
-	lr := &io.LimitedReader{R: r, N: limit}
-	b, err := io.ReadAll(lr)
-	return string(b), err
-}
-
-// 一个简单的 helper：给你从 time.Time 直接转 Unix 秒
-func UnixOf(t time.Time) int64 {
-	return t.Unix()
+	return raw, nil
 }

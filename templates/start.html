@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>思源码 · 年度回顾</title>
+    <style>
+      :root {
+        --bg: #f7f8fb;
+        --ink: #20232b;
+        --muted: #747b89;
+        --panel: #ffffff96;
+        --line: #ffffffc9;
+        --accent: #3766b5;
+        --field: #ffffffa3;
+        --glow: #b6c9ef;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+          "Microsoft YaHei UI", system-ui, sans-serif;
+      }
+      body:before,
+      body:after {
+        content: "";
+        position: fixed;
+        width: 55vw;
+        height: 55vw;
+        min-width: 350px;
+        min-height: 350px;
+        z-index: -1;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.38;
+        background: var(--glow);
+        top: -20%;
+        left: -10%;
+        animation: drift 28s ease-in-out infinite alternate;
+      }
+      body:after {
+        background: #d8c8ec;
+        left: 60%;
+        top: 50%;
+        animation-delay: -12s;
+      }
+      @keyframes drift {
+        to {
+          transform: translate(30px, 40px);
+        }
+      }
+      header {
+        height: 84px;
+        padding: 0 6vw;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+      button,
+      a,
+      input {
+        font: inherit;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #7da6e6;
+        outline-offset: 4px;
+      }
+      .quiet {
+        color: var(--muted);
+        background: none;
+        font-size: 13px;
+      }
+      main {
+        min-height: calc(100svh - 84px);
+        display: grid;
+        place-items: center;
+        padding: 36px 24px 72px;
+      }
+      .intro {
+        width: min(100%, 600px);
+        text-align: center;
+      }
+      .eyebrow {
+        font-size: 14px;
+        color: var(--muted);
+        letter-spacing: 0.13em;
+      }
+      h1 {
+        font-size: clamp(42px, 7vw, 64px);
+        font-weight: 650;
+        letter-spacing: -0.055em;
+        line-height: 1.12;
+        margin: 22px 0;
+      }
+      .sub {
+        font-size: 16px;
+        line-height: 1.9;
+        color: var(--muted);
+        margin: 0 0 36px;
+      }
+      .panel {
+        position: relative;
+        text-align: left;
+        padding: 30px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 28px;
+        backdrop-filter: blur(28px);
+        box-shadow: 0 20px 80px #26375d08;
+        overflow: hidden;
+      }
+      .panel:before {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        content: "";
+        background: radial-gradient(
+          250px at var(--x, -500px) var(--y, -500px),
+          #fff4,
+          transparent
+        );
+      }
+      .steps {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 30px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .steps span.active {
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.025em;
+        margin: 0 0 12px;
+      }
+      p {
+        line-height: 1.8;
+      }
+      .hint {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      .primary {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--bg);
+        border-radius: 30px;
+        padding: 15px 26px;
+        font-weight: 550;
+        font-size: 15px;
+        text-decoration: none;
+        transition:
+          transform 0.2s,
+          opacity 0.2s;
+      }
+      .primary:hover {
+        transform: translateY(-1px);
+        opacity: 0.88;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: wait;
+      }
+      input[type="url"] {
+        display: block;
+        width: 100%;
+        border: 1px solid #8794a530;
+        background: var(--field);
+        border-radius: 12px;
+        padding: 14px;
+        color: var(--ink);
+        margin: 16px 0;
+      }
+      input[type="date"] {
+        min-width: 0;
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #8794a530;
+        background: var(--field);
+        color: var(--ink);
+      }
+      .dates {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .dates label {
+        min-width: 0;
+        flex: 1;
+        font-size: 12px;
+        line-height: 2;
+        color: var(--muted);
+      }
+      details {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 22px;
+      }
+      summary {
+        cursor: pointer;
+        width: fit-content;
+      }
+      #message {
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--accent);
+        margin: 18px 0 0;
+        overflow-wrap: anywhere;
+      }
+      #message:empty {
+        display: none;
+      }
+      #detail {
+        white-space: pre-wrap;
+        font-size: 12px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+      .secondary {
+        margin-top: 22px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .secondary button {
+        background: none;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .privacy {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 25px;
+        line-height: 1.9;
+      }
+      .stage {
+        animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          filter: blur(4px);
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          filter: blur(0);
+          transform: none;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .progress {
+        height: 3px;
+        border-radius: 3px;
+        background: #899bbb20;
+        overflow: hidden;
+        margin: 30px 0 10px;
+      }
+      .progress:after {
+        content: "";
+        display: block;
+        background: var(--accent);
+        width: 35%;
+        height: 100%;
+        animation: loading 2s ease-in-out infinite alternate;
+      }
+      @keyframes loading {
+        to {
+          transform: translateX(185%);
+        }
+      }
+      #reportView {
+        height: calc(100dvh - 84px);
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+      .toolbar {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .toolbar a {
+        font-size: 13px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      #closed {
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101319;
+          --ink: #eef1f7;
+          --muted: #9ba5b5;
+          --panel: #1b223391;
+          --line: #ffffff16;
+          --accent: #a2c3ff;
+          --field: #141c2d9e;
+          --glow: #304974;
+        }
+        body:before,
+        body:after {
+          opacity: 0.3;
+        }
+        body:after {
+          background: #403452;
+        }
+        .panel:before {
+          opacity: 0.15;
+        }
+      }
+      @media (max-width: 500px) {
+        header {
+          height: 70px;
+          padding: 0 22px;
+        }
+        .panel {
+          padding: 24px 20px;
+        }
+        .toolbar {
+          gap: 14px;
+        }
+        .toolbar a,
+        .quiet {
+          font-size: 11px;
+        }
+        header:has(.toolbar:not([hidden])) .brand {
+          display: none;
+        }
+        main {
+          padding: 25px 20px 50px;
+        }
+        .steps {
+          font-size: 11px;
+        }
+        #reportView {
+          height: calc(100dvh - 70px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .primary:hover {
+          transform: none;
+        }
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">SJTU · 思源码</span>
+      <div class="toolbar" id="downloads" hidden>
+        <a href="download" download>下载报告</a
+        ><a href="raw" download>导出原始数据</a>
+      </div>
+      <button class="quiet" id="exit">完成 / 退出</button>
+    </header>
+    <main id="setup">
+      <div class="intro">
+        <p class="eyebrow" id="year">你的年度回顾</p>
+        <h1>好好吃饭。<br />也是一年。</h1>
+        <p class="sub">那些寻常的一餐一饭，<br />藏着你在交大的这一年。</p>
+        <div class="panel">
+          <div class="steps">
+            <span class="active">01 登录</span><span>02 粘贴地址</span
+            ><span>03 看回顾</span>
+          </div>
+          <div id="login" class="stage">
+            <h2>从一顿饭，回看这一年。</h2>
+            <p class="hint">
+              用 jAccount 登录后，复制跳转页面的地址。<br />回到这里，粘贴一下就好。
+            </p>
+            <button class="primary" id="authorize">用 jAccount 登录</button>
+          </div>
+          <div id="paste" class="stage" hidden>
+            <h2>复制地址，回到这里粘贴。</h2>
+            <p class="hint">
+              登录后会跳转到网络信息中心。复制地址栏的完整链接，在本页任意位置按
+              <span id="shortcut">Ctrl+V</span>。
+            </p>
+            <input
+              type="url"
+              id="address"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="登录后跳转的完整地址"
+              placeholder="也可以把完整地址粘贴在这里"
+            /><button class="primary" id="submit">识别并生成回顾</button
+            ><button class="quiet" id="retry">重新登录</button>
+          </div>
+          <div id="loading" class="stage" hidden>
+            <h2>正在整理你的一年。</h2>
+            <p class="hint">
+              地址已识别。正在连接校园服务、读取消费记录，<br />然后把这一年的片段，慢慢拼起来。
+            </p>
+            <div class="progress"></div>
+            <p class="hint">通常只需片刻，请保持本页打开。</p>
+          </div>
+          <details id="range">
+            <summary>自定义范围</summary>
+            <div class="dates">
+              <label>从<input type="date" id="start" /></label
+              ><label>到<input type="date" id="end" /></label>
+            </div>
+            <p class="hint" style="font-size: 12px; margin: 12px 0 0">
+              默认今年 1 月 1 日至今。导入文件时使用文件中的全部记录。
+            </p>
+          </details>
+          <p id="message" role="status" aria-live="polite"></p>
+          <details>
+            <summary>详细信息</summary>
+            <div id="detail">
+              数据仅在这台电脑上处理，不会上传到项目服务器。
+            </div>
+          </details>
+        </div>
+        <div class="secondary">
+          <button id="import">导入已有数据</button
+          ><input
+            id="file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+        </div>
+        <p class="privacy">
+          不保存密码，不自动写入消费数据。<br />关闭本页后，程序将在空闲五分钟后退出。
+        </p>
+      </div>
+    </main>
+    <div id="reportView" hidden>
+      <iframe title="你的思源码年度报告" id="report"></iframe>
+    </div>
+    <main id="closed" hidden>
+      <div>
+        <p class="eyebrow">已结束</p>
+        <h1>下一餐，也好好吃。</h1>
+        <p class="sub">程序已退出，可以关闭这个标签页了。</p>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let busy = false,
+        ended = false,
+        heartbeat;
+      function message(text) {
+        $("message").textContent = text;
+        if (text) {
+          $("detail").textContent +=
+            "\n" + new Date().toLocaleTimeString() + " · " + text;
+        }
+      }
+      function stage(name) {
+        for (const id of ["login", "paste", "loading"])
+          $(id).hidden = id !== name;
+        document
+          .querySelectorAll(".steps span")
+          .forEach((e, i) =>
+            e.classList.toggle(
+              "active",
+              i === ["login", "paste", "loading"].indexOf(name),
+            ),
+          );
+        $("range").hidden = name === "loading";
+      }
+      async function api(path, body) {
+        const r = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        if (!r.ok) throw Error(await r.text());
+        return r.status === 204 ? null : r.json();
+      }
+      async function authorize() {
+        if (busy) return;
+        const tab = window.open("about:blank", "_blank");
+        if (tab) tab.opener = null;
+        try {
+          const data = await api("auth");
+          if (tab) tab.location = data.url;
+          else {
+            message("浏览器拦住了登录窗口，请允许本页弹出窗口后再点一次登录。");
+            return;
+          }
+          stage("paste");
+          message("登录完成后，把地址粘贴到这里。");
+        } catch (e) {
+          if (tab) tab.close();
+          message(e.message);
+        }
+      }
+      function ready() {
+        busy = false;
+        $("setup").hidden = true;
+        $("reportView").hidden = false;
+        $("downloads").hidden = false;
+        $("report").src = "report";
+        document.title = "你的年度回顾 · 思源码";
+      }
+      async function submit(raw) {
+        if (busy) return;
+        let u;
+        try {
+          u = new URL(raw.trim());
+          if (
+            u.protocol !== "https:" ||
+            u.host !== "net.sjtu.edu.cn" ||
+            !["", "/"].includes(u.pathname)
+          )
+            throw Error();
+        } catch {
+          message(
+            "复制的好像不是跳转后的地址，请复制登录后地址栏中的完整链接。",
+          );
+          return;
+        }
+        if (!u.searchParams.get("code")) {
+          message("地址里还没有授权码，请等登录完成后再复制一次。");
+          return;
+        }
+        busy = true;
+        stage("loading");
+        message("");
+        $("address").value = "";
+        try {
+          await api("fetch", {
+            address: raw,
+            start: $("start").value,
+            end: $("end").value,
+          });
+          ready();
+        } catch (e) {
+          stage("paste");
+          message(e.message + " 如需重试，请点“重新登录”。");
+        } finally {
+          busy = false;
+        }
+      }
+      $("authorize").onclick = authorize;
+      $("retry").onclick = authorize;
+      $("submit").onclick = () => submit($("address").value);
+      $("address").onkeydown = (e) => {
+        if (e.key === "Enter") submit(e.target.value);
+      };
+      document.addEventListener("paste", (e) => {
+        if ($("setup").hidden || busy) return;
+        const raw = e.clipboardData.getData("text");
+        e.preventDefault();
+        submit(raw);
+      });
+      $("import").onclick = () => {
+        if (!busy) $("file").click();
+      };
+      $("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 32 * 1024 * 1024) {
+          message("文件超过 32 MB，请选择较小的 JSON 文件。");
+          return;
+        }
+        busy = true;
+        stage("loading");
+        message("正在读取已有消费数据……");
+        try {
+          const r = await fetch("import", { method: "POST", body: file });
+          if (!r.ok) throw Error(await r.text());
+          ready();
+        } catch (e) {
+          stage("login");
+          message(e.message);
+        } finally {
+          busy = false;
+          e.target.value = "";
+        }
+      };
+      $("exit").onclick = async () => {
+        if (ended) return;
+        try {
+          await api("exit");
+          ended = true;
+          clearInterval(heartbeat);
+          $("setup").hidden = true;
+          $("reportView").hidden = true;
+          $("downloads").hidden = true;
+          $("closed").hidden = false;
+          $("exit").hidden = true;
+          $("report").src = "about:blank";
+        } catch {
+          message("本地程序已断开连接，可以关闭页面。");
+        }
+      };
+      fetch("status")
+        .then((r) => r.json())
+        .then((data) => {
+          const today = data.today;
+          $("start").value = today.slice(0, 4) + "-01-01";
+          $("end").value = today;
+          $("start").max = today;
+          $("end").max = today;
+          $("year").textContent = "SJTU " + today.slice(0, 4) + " · 年度回顾";
+          if (data.ready) ready();
+        })
+        .catch(() => message("本地程序已停止，请重新打开应用。"));
+      heartbeat = setInterval(() => api("heartbeat").catch(() => {}), 30000);
+      if (/Mac|iPhone|iPad/.test(navigator.platform))
+        $("shortcut").textContent = "⌘V";
+      if (matchMedia("(hover:hover)").matches)
+        document.querySelector(".panel").onpointermove = (e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--x", e.clientX - r.left + "px");
+          e.currentTarget.style.setProperty("--y", e.clientY - r.top + "px");
+        };
+    </script>
+  </body>
+</html>

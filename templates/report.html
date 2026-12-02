@@ -1,379 +1,1015 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SJTU {{ .Year }} 思源码年度报告</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SJTU {{.Year}} · 思源码年度报告</title>
     <style>
+      :root {
+        --bg: #f8f9fc;
+        --ink: #222630;
+        --muted: #747c8a;
+        --blue: #456ea6;
+        --line: #8192ab28;
+        --glass: #ffffff88;
+        --edge: #ffffffc9;
+        --a: #bdcfee;
+        --b: #ddd3ee;
+        --chart: #6589be;
+        --fill: #91b5e022;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-snap-type: y proximity;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+          "Microsoft YaHei UI", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      section {
+        min-height: 100svh;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 90px 8vw;
+        isolation: isolate;
+        scroll-snap-align: start;
+        overflow: hidden;
+      }
+      section:before,
+      section:after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 55vw;
+        height: 55vw;
+        max-width: 780px;
+        max-height: 780px;
+        min-width: 300px;
+        min-height: 300px;
+        border-radius: 50%;
+        background: var(--a);
+        filter: blur(100px);
+        opacity: 0.45;
+        left: -16%;
+        top: 5%;
+        animation: drift 28s ease-in-out infinite alternate;
+        animation-play-state: paused;
+      }
+      section:after {
+        background: var(--b);
+        left: 65%;
+        top: 35%;
+        animation-delay: -14s;
+      }
+      section.active:before,
+      section.active:after {
+        animation-play-state: running;
+      }
+      section:nth-child(3n + 2) {
+        --a: #b8d8d6;
+        --b: #d8deef;
+      }
+      section:nth-child(3n) {
+        --a: #ded1e7;
+        --b: #f1dfcf;
+      }
+      @keyframes drift {
+        to {
+          transform: translate(30px, -24px);
+        }
+      }
+      .content {
+        width: min(100%, 1000px);
+        text-align: center;
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(5px);
+        transition:
+          opacity 0.8s cubic-bezier(0.22, 0.8, 0.22, 1),
+          transform 0.8s cubic-bezier(0.22, 0.8, 0.22, 1),
+          filter 0.8s;
+      }
+      .seen .reveal {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+      }
+      .eyebrow {
+        font-size: 14px;
+        font-weight: 450;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        line-height: 1.8;
+        margin: 0 0 30px;
+      }
+      .hero {
+        font-size: clamp(62px, 12vw, 140px);
+        font-weight: 650;
+        letter-spacing: -0.065em;
+        line-height: 1.08;
+        margin: 0 0 28px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hero.money {
+        font-size: clamp(54px, 10vw, 124px);
+        white-space: nowrap;
+      }
+      .hero.title {
+        font-size: clamp(48px, 8vw, 100px);
+        line-height: 1.16;
+      }
+      .hero.phrase {
+        font-size: clamp(32px, 5.3vw, 68px);
+        letter-spacing: -0.045em;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .shine {
+        background: linear-gradient(125deg, var(--ink) 25%, var(--blue) 100%);
+        color: transparent;
+        background-clip: text;
+        -webkit-background-clip: text;
+      }
+      .unit {
+        font-size: 0.35em;
+        letter-spacing: -0.02em;
+        margin-left: 0.15em;
+      }
+      .desc {
+        font-size: 17px;
+        line-height: 1.9;
+        color: var(--muted);
+        margin: 0 auto;
+        max-width: 620px;
+        text-wrap: pretty;
+      }
+      .desc strong {
+        font-weight: 550;
+        color: var(--ink);
+      }
+      .guide {
+        font-size: 12px;
+        color: var(--muted);
+        display: inline-block;
+        margin-top: 64px;
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+      .edition {
+        position: absolute;
+        top: 35px;
+        left: 6vw;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .folio {
+        position: absolute;
+        bottom: 32px;
+        left: 6vw;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .meals {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        margin: 45px auto;
+        max-width: 760px;
+      }
+      .meals .hero {
+        font-size: clamp(42px, 8vw, 90px);
+        margin-bottom: 14px;
+      }
+      .meals p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      nav {
+        position: fixed;
+        z-index: 10;
+        right: 23px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      nav a {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+      }
+      nav a:after {
+        content: "";
+        width: 4px;
+        height: 4px;
+        background: var(--muted);
+        opacity: 0.35;
+        border-radius: 50%;
+        transition: all 0.4s;
+      }
+      nav a[aria-current="true"]:after {
+        opacity: 1;
+        transform: scale(1.65);
+        background: var(--blue);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 4px;
+      }
+      .chart-wrap {
+        margin: 40px auto 0;
+        max-width: 800px;
+        text-align: left;
+      }
+      .chart-wrap svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .chart-wrap text {
+        fill: var(--muted);
+        font-size: 12px;
+        font-family: inherit;
+      }
+      .chart-line {
+        fill: none;
+        stroke: var(--chart);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .area {
+        fill: var(--fill);
+      }
+      .gridline {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .bar {
+        fill: var(--chart);
+        opacity: 0.72;
+      }
+      .dot {
+        fill: var(--chart);
+        stroke: var(--bg);
+        stroke-width: 2;
+      }
+      .hit {
+        fill: transparent;
+        cursor: crosshair;
+      }
+      .chart-wrap [tabindex] {
+        cursor: pointer;
+      }
+      .chart-note {
+        font-size: 12px;
+        text-align: center;
+        color: var(--muted);
+        margin: 18px 0 0;
+        min-height: 20px;
+      }
+      .ranking {
+        max-width: 650px;
+        margin: 35px auto 0;
+        display: grid;
+        gap: 17px;
+        text-align: left;
+      }
+      .rank-row {
+        width: 100%;
+        border: 0;
+        background: none;
+        padding: 0;
+        color: var(--ink);
+        font-family: inherit;
+        text-align: left;
+      }
+      .rank-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: baseline;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 9px;
+      }
+      .rank-label span:first-child {
+        overflow-wrap: anywhere;
+      }
+      .rank-label span:last-child {
+        white-space: nowrap;
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .rank-row svg {
+        width: 100%;
+        height: 5px;
+        display: block;
+        border-radius: 4px;
+        background: var(--line);
+      }
+      .rank-row rect {
+        fill: var(--chart);
+      }
+      .summary {
+        max-width: 470px;
+        margin: auto;
+        text-align: left;
+        border-radius: 30px;
+        padding: 42px;
+        background: var(--glass);
+        border: 1px solid var(--edge);
+        backdrop-filter: blur(24px);
+        position: relative;
+        overflow: hidden;
+      }
+      .summary:before {
+        pointer-events: none;
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          220px at var(--x, -500px) var(--y, -500px),
+          #ffffff38,
+          transparent
+        );
+      }
+      .summary .eyebrow {
+        font-size: 11px;
+        margin-bottom: 25px;
+      }
+      .summary h2 {
+        font-size: 30px;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+        margin: 0 0 28px;
+      }
+      .summary .total {
+        font-size: 52px;
+        font-weight: 650;
+        letter-spacing: -0.06em;
+        font-variant-numeric: tabular-nums;
+        margin: 8px 0 30px;
+        white-space: nowrap;
+      }
+      .summary small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .summary .favorite {
+        font-size: 24px;
+        margin: 8px 0 24px;
+        line-height: 1.4;
+        letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
+      }
+      .summary-meals {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 22px 0;
+        margin: 24px 0;
+      }
+      .summary-meals b {
+        display: block;
+        font-size: 24px;
+        font-weight: 600;
+        margin-top: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .summary-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+      }
+      .summary-bottom p {
+        font-size: 19px;
+        margin: 8px 0 0;
+      }
+      .signoff {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 32px 0 0;
+        line-height: 1.8;
+      }
+      .savehint {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 20px 0 0;
+      }
+      .footnote {
+        font-size: 11px;
+        line-height: 1.8;
+        color: var(--muted);
+        margin: 30px auto 0;
+        max-width: 480px;
+      }
+      @media (prefers-color-scheme: dark) {
         :root {
-            --bg-color: #ffffff;
-            --text-main: #2c3e50;
-            --text-sub: #86868b;
-            /* 渐变色定义 */
-            --gradient-blue: linear-gradient(135deg, #a8dadc 0%, #457b9d 100%);
-            --gradient-red: linear-gradient(135deg, #f1a7a1 0%, #e5989b 100%);
-            --gradient-purple: linear-gradient(135deg, #cdb4db 0%, #af97be 100%);
-            --frost-bg: rgba(255, 255, 255, 0.6);
+          --bg: #10141c;
+          --ink: #ecf0f8;
+          --muted: #9da8bb;
+          --blue: #a7c5f0;
+          --line: #c9daff1b;
+          --glass: #20293e77;
+          --edge: #ffffff16;
+          --a: #304b78;
+          --b: #433754;
+          --chart: #8caedc;
+          --fill: #6f9cda16;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html, body { height: 100%; width: 100%; overflow: hidden; }
-
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
+        section:before,
+        section:after {
+          opacity: 0.3;
         }
-
-        #snap-container {
-            height: 100vh;
-            overflow-y: scroll;
-            scroll-snap-type: y mandatory;
-            scroll-behavior: smooth;
+        section:nth-child(3n + 2) {
+          --a: #274e51;
+          --b: #303e61;
         }
-
-        .ambient-bg {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
-            background: 
-                radial-gradient(at 10% 10%, rgba(168, 218, 220, 0.12) 0px, transparent 50%),
-                radial-gradient(at 90% 90%, rgba(205, 180, 219, 0.12) 0px, transparent 50%);
+        section:nth-child(3n) {
+          --a: #4b3558;
+          --b: #564431;
         }
-
+        .summary:before {
+          opacity: 0.2;
+        }
+      }
+      @media (max-width: 600px) {
         section {
-            height: 100vh;
-            width: 100%;
-            scroll-snap-align: start;
-            scroll-snap-stop: always;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-            text-align: center;
+          padding: 80px 24px;
         }
-
-        .content {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
-            max-width: 850px;
-            width: 100%;
+        nav {
+          right: 3px;
         }
-
-        section.active .content { opacity: 1; transform: translateY(0); }
-
-        /* 核心高亮数据样式 */
-        .hero-data {
-            font-size: clamp(3rem, 10vw, 5rem);
-            font-weight: 800;
-            margin: 0.5rem 0;
-            line-height: 1.1;
-            display: block;
-            background: var(--gradient-blue);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -2px;
+        nav a {
+          width: 17px;
+          height: 20px;
         }
-
-        .hero-red { background: var(--gradient-red); -webkit-background-clip: text; }
-        .hero-purple { background: var(--gradient-purple); -webkit-background-clip: text; }
-
-        .title-label {
-            font-size: 1.2rem;
-            color: var(--text-sub);
-            font-weight: 400;
-            margin-bottom: 0.5rem;
+        .eyebrow {
+          font-size: 12px;
+          margin-bottom: 24px;
         }
-        
-        .title-label b {
-            color: var(--text-main);
-            font-weight: 600;
+        .desc {
+          font-size: 15px;
         }
-
-        .desc-text {
-            font-size: 1.1rem;
-            color: var(--text-sub);
-            font-weight: 400;
-            line-height: 1.8;
-            margin-top: 10px;
+        .hero.money {
+          font-size: clamp(45px, 12vw, 65px);
         }
-        
-        .desc-text b {
-            color: var(--text-main);
-            font-weight: 600;
+        .hero.title {
+          font-size: 54px;
         }
-
-        .sub-quote {
-            font-size: 0.95rem;
-            color: var(--text-sub);
-            margin-top: 2rem;
-            font-weight: 300;
+        .hero.phrase {
+          font-size: 34px;
         }
-
-        /* Dashboard 卡片布局优化 */
-        .dashboard-card {
-            background: var(--frost-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 28px;
-            padding: 24px;
-            box-shadow: 0 4px 30px rgba(0,0,0,0.02);
-            width: 100%;
+        .meals {
+          gap: 12px;
         }
-
-        .chart-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* 强制两列平分 */
-            gap: 20px;
-            width: 100%;
-            max-width: 1000px;
+        .meals .hero {
+          font-size: 48px;
         }
-
-        .chart-full-width {
-            grid-column: 1 / -1; /* 跨越所有列 */
+        .chart-wrap {
+          margin-top: 30px;
         }
-
-        /* 移动端适配 */
-        @media (max-width: 768px) {
-            .chart-grid {
-                grid-template-columns: 1fr; /* 移动端单列堆叠 */
-            }
+        .chart-wrap text {
+          font-size: 14px;
         }
-
-        .chart-container { height: 200px; position: relative; width: 100%; }
-
-        .scroll-hint {
-            position: absolute;
-            bottom: 30px;
-            animation: bounce 2.5s infinite;
-            color: #d1d1d6;
-            font-size: 0.75rem;
-            letter-spacing: 3px;
+        .summary {
+          padding: 30px 26px;
+          border-radius: 26px;
         }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-            40% {transform: translateY(-8px);}
-            60% {transform: translateY(-4px);}
+        .summary .total {
+          font-size: 44px;
         }
+        .summary h2 {
+          font-size: 27px;
+        }
+        .summary .favorite {
+          font-size: 22px;
+        }
+        .summary-meals b {
+          font-size: 23px;
+        }
+        .summary-bottom p {
+          font-size: 17px;
+        }
+        .rank-label {
+          font-size: 13px;
+        }
+        .edition {
+          left: 24px;
+        }
+        .folio {
+          left: 24px;
+        }
+        .footnote {
+          font-size: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          filter: none;
+          transform: none;
+        }
+      }
     </style>
-</head>
-<body>
-
-<div class="ambient-bg"></div>
-
-<div id="snap-container">
-    <section>
-        <div class="content">
-            <p class="title-label" style="letter-spacing: 2px;">SJTU {{ .Year }}</p>
-            <h1 style="font-weight: 200; font-size: 2.8rem; letter-spacing: 10px; margin-top: 10px; color: var(--text-main);">思源码年度报告</h1>
-            <p class="sub-quote" style="margin-top: 40px; letter-spacing: 1px;">下滑开启</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label">{{ .Year }}年，你在交大共消费了</p>
-            <h2 class="hero-data">¥{{ printf "%.2f" .TotalAmount }}</h2>
-            <p class="desc-text">每一笔开支，都是在为向往的生活投票</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label"><b>{{ .FirstMealLocation }} </b>在</p>
-            <h2 class="hero-data hero-red" style="font-size: clamp(2rem, 8vw, 4rem);">{{ .FirstMealTime }}</h2>
-            <p class="desc-text">见证了你今年第一笔消费，一共花了 <b>{{ printf "%.2f" .FirstMealAmount }} 元</b>。<br>在交大的每一年都要有一个美好的开始。</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label"><b>{{ .MaxMealTime }}</b>，你在<b>{{ .MaxMealLocation }} </b>单笔最高消费了</p>
-            <h2 class="hero-data hero-purple">¥{{ printf "%.2f" .MaxMealAmount }}</h2>
-            <p class="desc-text">哇，真是胃口大开的一顿！</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label">最常光顾 <b>{{ .MostFrequentLocation }}</b></p>
-            <h2 class="hero-data">{{ .MostFrequentCount }} 次</h2>
-            <p class="desc-text">总共花了 <b>{{ printf "%.2f" .MostFrequentAmount }} 元</b>。这里的美食真是让你回味无穷。</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label">你在 <b>{{ .MostSpentLocation }}</b> 消费最多，总计</p>
-            <h2 class="hero-data hero-red">¥{{ printf "%.2f" .MostSpentAmount }}</h2>
-            <p class="desc-text">这是 <b>{{ .MostSpentCount }}</b> 次消费积累而成。<br>想来这里一定有你钟爱的菜品。</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label">这一年，你一共吃了</p>
-            <h2 class="hero-data hero-purple" style="font-size: clamp(1.8rem, 6vw, 3rem); letter-spacing: 0;">{{ .BreakfastCount }} / {{ .LunchCount }} / {{ .DinnerCount }}</h2>
-            <p class="desc-text">顿 <b>早餐 / 午餐 / 晚餐</b> <br>在交大的每一餐都要好好吃饭～</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label"><b>{{ .EarliestMealLocation }} </b>在</p>
-            <h2 class="hero-data" style="font-size: clamp(2rem, 8vw, 4rem);">{{ .EarliestMealTime }}</h2>
-            <p class="desc-text">记录下来今年最早的一次用餐，花了 <b>{{ printf "%.2f" .EarliestMealAmount }} 元</b>。<br>令人难忘的早起！</p>
-        </div>
-    </section>
-
-    <section>
-        <div class="content">
-            <p class="title-label">你今年消费最密集的月份是</p>
-            <h2 class="hero-data hero-red">{{ .PeakMonth }} 月</h2>
-            <p class="desc-text">一共花了 <b>{{ printf "%.2f" .PeakMonthAmount }} 元</b>。<br>这个月你一定心情不错。</p>
-        </div>
-    </section>
-
-    <section style="height: auto; min-height: 100vh; padding-top: 80px;">
-        <div class="content" style="max-width: 1000px;">
-            <p class="title-label" style="letter-spacing: 2px; margin-bottom: 30px;">{{ .Year }} 消费看板</p>
-            
-            <div class="chart-grid">
-                <div class="dashboard-card">
-                    <h3 style="font-size: 0.9rem; margin-bottom: 15px; font-weight: 500;">食堂消费分布</h3>
-                    <div class="chart-container"><canvas id="merchantChart"></canvas></div>
-                </div>
-                <div class="dashboard-card">
-                    <h3 style="font-size: 0.9rem; margin-bottom: 15px; font-weight: 500;">月度支出趋势</h3>
-                    <div class="chart-container"><canvas id="monthlyChart"></canvas></div>
-                </div>
-                
-                <div class="dashboard-card chart-full-width">
-                    <h3 style="font-size: 0.9rem; margin-bottom: 15px; font-weight: 500;">24小时消费时间分布</h3>
-                    <div class="chart-container" style="height: 180px;"><canvas id="timeChart"></canvas></div>
-                </div>
-            </div>
-
-            <div style="margin-top: 50px; padding-bottom: 40px;">
-                <p class="sub-quote">SJTU {{ .Year }} 思源码年度报告</p>
-            </div>
-        </div>
-    </section>
-</div>
-
-<script>
-    const REPORT_DATA = {{ .ReportJSON }};
-
-    // 观察器
-    const sections = document.querySelectorAll('section');
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) entry.target.classList.add('active');
-        });
-    }, { threshold: 0.5 });
-    sections.forEach(s => observer.observe(s));
-
-    // 图表绘制（启用图例）
-    function initCharts() {
-        Chart.defaults.font.family = 'system-ui, sans-serif';
-        Chart.defaults.color = '#86868b';
-        const months = Object.keys(REPORT_DATA.MonthlyAmount).sort((a,b)=>a-b);
-
-        // 公共图例配置
-        const legendConfig = {
-            display: true,
-            position: 'bottom',
-            reverse: true,
-            labels: {
-                boxWidth: 10,
-                padding: 15,
-                usePointStyle: true,
-                font: { size: 10 }
-            }
-        };
-
-        // 1. 食堂占比（前 5 + 其他，按金额降序）
-        const merchantEntries = Object.entries(REPORT_DATA.MerchantAmount || {}).sort((a, b) => b[1] - a[1]);
-        const topMerchants = merchantEntries.slice(0, 5);
-        const otherSum = merchantEntries.slice(5).reduce((acc, [, v]) => acc + v, 0);
-        if (otherSum > 0) {
-            topMerchants.push(['其他', otherSum]);
+    <noscript
+      ><style>
+        .reveal {
+          opacity: 1;
+          transform: none;
+          filter: none;
         }
-        const merchantLabels = topMerchants.map(([k]) => k);
-        const merchantValues = topMerchants.map(([, v]) => v);
-
-        new Chart(document.getElementById('merchantChart'), {
-            type: 'doughnut',
-            data: {
-                labels: merchantLabels,
-                datasets: [{
-                    data: merchantValues,
-                    backgroundColor: ['#a8dadc', '#cdb4db', '#ffc8dd', '#bde0fe', '#f1a7a1', '#d3d3d3'],
-                    borderWidth: 0,
-                    hoverOffset: 10
-                }]
-            },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                plugins: { legend: legendConfig }, // 启用图例
-                cutout: '60%' 
-            }
-        });
-
-        // 2. 月度趋势
-        new Chart(document.getElementById('monthlyChart'), {
-            type: 'bar',
-            data: {
-                labels: months.map(m => m + '月'),
-                datasets: [{
-                    label: '消费金额',
-                    data: months.map(m => REPORT_DATA.MonthlyAmount[m]),
-                    backgroundColor: 'rgba(168, 218, 220, 0.6)',
-                    borderRadius: 4,
-                    barPercentage: 0.6
-                }]
-            },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                scales: { y: { display: false }, x: { grid: { display: false } } }, 
-                plugins: { legend: legendConfig } // 启用图例
-            }
-        });
-
-        // 3. 时间分布
-        if (REPORT_DATA.TimeDistribution) {
-            new Chart(document.getElementById('timeChart'), {
-                type: 'line',
-                data: {
-                    labels: Object.keys(REPORT_DATA.TimeDistribution).map(h => h + ':00'),
-                    datasets: [{
-                        label: '消费频次',
-                        data: Object.values(REPORT_DATA.TimeDistribution),
-                        borderColor: '#cdb4db',
-                        backgroundColor: 'rgba(205, 180, 219, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 2
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false, 
-                    scales: { y: { display: false }, x: { grid: { display: false } } }, 
-                    plugins: { legend: legendConfig } // 启用图例
-                }
+        .js-chart {
+          display: none;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <nav aria-label="报告章节"></nav>
+    <section id="welcome" data-title="这一年">
+      <span class="edition">SJTU {{.Year}} · ANNUAL RECAP</span>
+      <div class="content reveal">
+        <p class="eyebrow">思源码年度报告</p>
+        <h1 class="hero title shine">一餐一饭。<br />一年又一年。</h1>
+        <p class="desc">
+          在交大，好好生活的证据，<br />就藏在这些寻常的日子里。
+        </p>
+        <a class="guide" href="#total">向下，回看你的一年</a>
+      </div>
+      <span class="folio">属于你的 {{.Year}}</span>
+    </section>
+    <section id="total" data-title="总消费">
+      <div class="content reveal">
+        <p class="eyebrow">{{.Year}} 年，你在交大共消费了</p>
+        <h2 class="hero money shine">
+          ¥<span data-count="{{printf "%.2f" .TotalAmount}}">{{printf "%.2f" .TotalAmount}}</span>
+        </h2>
+        <p class="desc">
+          一笔一笔，是认真生活的痕迹。<br />也是这一年，好好照顾自己的证明。
+        </p>
+      </div>
+    </section>
+    <section id="first" data-title="第一笔">
+      <div class="content reveal">
+        <p class="eyebrow">这一年的第一笔消费 · {{.FirstMealLocation}}</p>
+        <h2 class="hero phrase shine">{{.FirstMealTime}}</h2>
+        <p class="desc">
+          花了
+          <strong>{{printf "%.2f" .FirstMealAmount}} 元</strong
+          >，开启新一年的故事。<br />在交大的每一年，都要有一个美好的开始。
+        </p>
+      </div>
+    </section>
+    <section id="highest" data-title="最丰盛">
+      <div class="content reveal">
+        <p class="eyebrow">一次最舍得的犒劳</p>
+        <h2 class="hero money shine">
+          ¥<span data-count="{{printf "%.2f" .MaxMealAmount}}">{{printf "%.2f" .MaxMealAmount}}</span>
+        </h2>
+        <p class="desc">
+          {{.MaxMealTime}}，在
+          <strong>{{.MaxMealLocation}}</strong
+          >，<br />留下了这一年金额最高的一笔消费。
+        </p>
+      </div>
+    </section>
+    <section id="favorite" data-title="最常去">
+      <div class="content reveal">
+        <p class="eyebrow">最常光顾 · {{.MostFrequentLocation}}</p>
+        <h2 class="hero shine">
+          <span data-count="{{.MostFrequentCount}}">{{.MostFrequentCount}}</span
+          ><span class="unit">次</span>
+        </h2>
+        <p class="desc">
+          总共花了
+          <strong>{{printf "%.2f" .MostFrequentAmount}} 元</strong
+          >。<br />熟悉的味道，总有让你回来的理由。
+        </p>
+      </div>
+    </section>
+    <section id="spent" data-title="最钟爱">
+      <div class="content reveal">
+        <p class="eyebrow">消费最多的地方 · {{.MostSpentLocation}}</p>
+        <h2 class="hero money shine">
+          ¥<span data-count="{{printf "%.2f" .MostSpentAmount}}">{{printf "%.2f" .MostSpentAmount}}</span>
+        </h2>
+        <p class="desc">
+          这是
+          <strong>{{.MostSpentCount}} 次</strong
+          >消费积累而成。<br />想来，这里一定有你钟爱的味道。
+        </p>
+      </div>
+    </section>
+    <section id="meals" data-title="三餐">
+      <div class="content reveal">
+        <p class="eyebrow">早午晚，都有好好吃饭</p>
+        <h2 class="hero phrase">日子，就这样有了滋味。</h2>
+        <div class="meals">
+          <div>
+            <div class="hero shine" data-count="{{.BreakfastCount}}">
+              {{.BreakfastCount}}
+            </div>
+            <p>顿早餐</p>
+          </div>
+          <div>
+            <div class="hero shine" data-count="{{.LunchCount}}">
+              {{.LunchCount}}
+            </div>
+            <p>顿午餐</p>
+          </div>
+          <div>
+            <div class="hero shine" data-count="{{.DinnerCount}}">
+              {{.DinnerCount}}
+            </div>
+            <p>顿晚餐</p>
+          </div>
+        </div>
+        <p class="desc">在交大的每一餐，都要好好吃饭。</p>
+      </div>
+    </section>
+    <section id="early" data-title="最早一餐">
+      <div class="content reveal">
+        <p class="eyebrow">这一年，最早的一次用餐</p>
+        <h2 class="hero phrase shine">{{.EarliestMealTime}}</h2>
+        <p class="desc">
+          <strong>{{.EarliestMealLocation}}</strong> 记录下这次令人难忘的早起。<br />花了
+          <strong>{{printf "%.2f" .EarliestMealAmount}} 元</strong>，一天的故事从这里开始。
+        </p>
+      </div>
+    </section>
+    <section id="monthly" data-title="月度趋势">
+      <div class="content reveal">
+        <p class="eyebrow">消费最高的一个月</p>
+        <h2 class="hero shine">{{.PeakMonth}}<span class="unit">月</span></h2>
+        <p class="desc">
+          一共花了
+          <strong>{{printf "%.2f" .PeakMonthAmount}} 元</strong>。这个月，想必有不少好滋味。
+        </p>
+        <div class="chart-wrap js-chart" id="monthlyChart"></div>
+        <p class="chart-note" id="monthlyNote">每个月的消费 · 轻点查看金额</p>
+      </div>
+    </section>
+    <section id="hours" data-title="一天的节奏">
+      <div class="content reveal">
+        <p class="eyebrow">24 小时消费分布</p>
+        <h2 class="hero phrase shine">有你的生活节奏。</h2>
+        <p class="desc">每一次停下来吃饭，都是日常里小小的期待。</p>
+        <div class="chart-wrap js-chart" id="hourChart"></div>
+        <p class="chart-note" id="hourNote">一天中的消费时段 · 轻点查看次数</p>
+      </div>
+    </section>
+    <section id="merchants" data-title="味道地图">
+      <div class="content reveal">
+        <p class="eyebrow">商户消费排行</p>
+        <h2 class="hero phrase shine">念念不忘的味道。</h2>
+        <p class="desc">熟悉的窗口，和一次又一次的“还是老样子”。</p>
+        <div class="ranking js-chart" id="ranking"></div>
+        <p class="chart-note" id="merchantNote">
+          按消费金额排列 · 前五名与其他
+        </p>
+        <noscript
+          ><p class="desc">启用 JavaScript 即可查看离线图表。</p></noscript
+        >
+      </div>
+    </section>
+    <section id="summary" data-title="年度留念">
+      <div class="content reveal">
+        <div class="summary">
+          <p class="eyebrow">SJTU {{.Year}} · 思源码年度回顾</p>
+          <h2>好好吃饭，<br />也是好好生活。</h2>
+          <small>这一年，在交大共消费</small>
+          <div class="total shine">¥{{printf "%.2f" .TotalAmount}}</div>
+          <small>最常去的地方 · {{.MostFrequentCount}} 次</small>
+          <p class="favorite">{{.MostFrequentLocation}}</p>
+          <div class="summary-meals">
+            <div>
+              <small>早餐</small><b>{{.BreakfastCount}}<small> 次</small></b>
+            </div>
+            <div>
+              <small>午餐</small><b>{{.LunchCount}}<small> 次</small></b>
+            </div>
+            <div>
+              <small>晚餐</small><b>{{.DinnerCount}}<small> 次</small></b>
+            </div>
+          </div>
+          <div class="summary-bottom">
+            <div>
+              <small>消费高峰</small>
+              <p>{{.PeakMonth}} 月</p>
+            </div>
+            <div>
+              <small>这个月的花费</small>
+              <p>¥{{printf "%.2f" .PeakMonthAmount}}</p>
+            </div>
+          </div>
+          <p class="signoff">
+            一餐一饭，一年又一年。<br />下一年，也要好好照顾自己。
+          </p>
+        </div>
+        <p class="savehint">截下这一页，收藏这一年的味道。</p>
+        <p class="footnote">
+          沿用思源码消费统计口径，已排除充值、充电桩等记录。<br />三餐按消费时段计次；班车保留归类。金额以校园服务记录为准。
+        </p>
+      </div>
+    </section>
+    <script>
+      const data = {{.ReportJSON}},
+        reduced = matchMedia("(prefers-reduced-motion:reduce)").matches,
+        sections = [...document.querySelectorAll("section")],
+        nav = document.querySelector("nav");
+      sections.forEach((s) => {
+        const a = document.createElement("a");
+        a.href = "#" + s.id;
+        a.title = s.dataset.title;
+        a.setAttribute("aria-label", s.dataset.title);
+        nav.append(a);
+      });
+      let current = null;
+      function countUp(section) {
+        const nodes = [...section.querySelectorAll("[data-count]")];
+        if (reduced || !nodes.length) return;
+        const start = performance.now();
+        function tick(now) {
+          if (current !== section) {
+            nodes.forEach((e) => (e.textContent = e.dataset.count));
+            return;
+          }
+          const t = Math.min((now - start) / 950, 1),
+            ease = 1 - Math.pow(1 - t, 3);
+          nodes.forEach((e) => {
+            const str = e.dataset.count;
+            e.textContent = (Number(str) * ease).toFixed(
+              str.includes(".") ? 2 : 0,
+            );
+          });
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+      function activate(s) {
+        if (current === s) return;
+        if (current) current.classList.remove("active");
+        current = s;
+        s.classList.add("active");
+        nav
+          .querySelectorAll("a")
+          .forEach((a) =>
+            a.setAttribute(
+              "aria-current",
+              a.hash === "#" + s.id ? "true" : "false",
+            ),
+          );
+        if (!s.classList.contains("seen")) {
+          s.classList.add("seen");
+          countUp(s);
+          if (!reduced && !s.querySelector("[data-count]"))
+            s.querySelectorAll(".bar,.rank-row rect").forEach((e) => {
+              const horizontal = e.closest(".rank-row");
+              e.style.transformBox = "fill-box";
+              e.style.transformOrigin = horizontal
+                ? "left center"
+                : "center bottom";
+              e.animate(
+                [
+                  { transform: horizontal ? "scaleX(0)" : "scaleY(0)" },
+                  { transform: "scale(1)" },
+                ],
+                { duration: 850, easing: "cubic-bezier(.22,.8,.22,1)" },
+              );
             });
+          const line = s.querySelector(".chart-line");
+          if (line && !reduced) {
+            const len = line.getTotalLength();
+            line.animate(
+              [
+                { strokeDasharray: len, strokeDashoffset: len },
+                { strokeDasharray: len, strokeDashoffset: 0 },
+              ],
+              { duration: 950, easing: "ease-out" },
+            );
+          }
         }
-    }
-    window.onload = initCharts;
-</script>
-</body>
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+            .slice(0, 1)
+            .forEach((e) => activate(e.target));
+        },
+        { threshold: 0.45 },
+      );
+      sections.forEach((s) => observer.observe(s));
+      activate(sections[0]);
+      const NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs = {}, text) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
+      function chart(target, values, kind, note) {
+        const W = Math.max(
+            320,
+            Math.min(720, document.getElementById(target).clientWidth),
+          ),
+          H = 230,
+          L = 18,
+          R = 12,
+          T = 28,
+          B = 38,
+          max = Math.max(...values, 1),
+          w = W - L - R,
+          h = H - T - B;
+        const svg = el("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          role: "group",
+          "aria-label": kind === "line" ? "月度消费趋势" : "24 小时消费次数",
+        });
+        document.getElementById(target).append(svg);
+        [0, 0.5, 1].forEach((f) =>
+          svg.append(
+            el("line", {
+              x1: L,
+              y1: T + h * f,
+              x2: W - R,
+              y2: T + h * f,
+              class: "gridline",
+            }),
+          ),
+        );
+        const xs = (i) => L + ((i + 0.5) * w) / values.length,
+          ys = (v) => T + h * (1 - v / max);
+        svg.append(
+          el(
+            "text",
+            { x: L, y: 12 },
+            kind === "line" ? `最高 ¥${max.toFixed(0)}` : `最高 ${max} 次`,
+          ),
+        );
+        if (kind === "line") {
+          const points = values.map((v, i) => `${xs(i)},${ys(v)}`);
+          svg.append(
+            el("path", {
+              d: `M${xs(0)},${T + h} L${points.join(" L")} L${xs(values.length - 1)},${T + h} Z`,
+              class: "area",
+            }),
+          );
+          svg.append(
+            el("path", { d: "M" + points.join(" L"), class: "chart-line" }),
+          );
+        }
+        values.forEach((v, i) => {
+          const g = el("g", {
+            tabindex: 0,
+            role: "button",
+            "aria-label":
+              kind === "line"
+                ? `${i + 1} 月：${v.toFixed(2)} 元`
+                : `${i} 时：${v} 次`,
+          });
+          if (kind === "line")
+            g.append(
+              el("circle", { cx: xs(i), cy: ys(v), r: 3.5, class: "dot" }),
+            );
+          else
+            g.append(
+              el("rect", {
+                x: xs(i) - (w / values.length) * 0.3,
+                y: ys(v),
+                width: (w / values.length) * 0.6,
+                height: Math.max(T + h - ys(v), 1),
+                rx: 3,
+                class: "bar",
+              }),
+            );
+          g.append(
+            el("rect", {
+              x: L + (i * w) / values.length,
+              y: T,
+              width: w / values.length,
+              height: h,
+              class: "hit",
+            }),
+          );
+          const label =
+            kind === "line"
+              ? `${i + 1} 月 · ¥${v.toFixed(2)}`
+              : `${String(i).padStart(2, "0")}:00–${String(i).padStart(2, "0")}:59 · ${v} 次`;
+          g.append(el("title", {}, label));
+          const show = () =>
+            (document.getElementById(note).textContent = label);
+          g.addEventListener("pointerenter", show);
+          g.addEventListener("click", show);
+          g.addEventListener("focus", show);
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              show();
+            }
+          });
+          svg.append(g);
+          if (kind === "line" || i % 4 === 0 || i === 23)
+            svg.append(
+              el(
+                "text",
+                { x: xs(i), y: H - 10, "text-anchor": "middle" },
+                kind === "line" ? `${i + 1}` : `${i}时`,
+              ),
+            );
+        });
+      }
+      chart(
+        "monthlyChart",
+        Array.from({ length: 12 }, (_, i) => data.MonthlyAmount[i + 1] || 0),
+        "line",
+        "monthlyNote",
+      );
+      chart(
+        "hourChart",
+        Array.from({ length: 24 }, (_, i) => data.TimeDistribution[i] || 0),
+        "bars",
+        "hourNote",
+      );
+      const sorted = Object.entries(data.MerchantAmount).sort(
+          (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+        ),
+        ranks = sorted.slice(0, 5);
+      if (sorted.length > 5)
+        ranks.push(["其他", sorted.slice(5).reduce((s, e) => s + e[1], 0)]);
+      const rankMax = Math.max(...ranks.map((e) => e[1]), 1);
+      ranks.forEach(([name, value]) => {
+        const row = document.createElement("button");
+        row.className = "rank-row";
+        const label = document.createElement("div");
+        label.className = "rank-label";
+        const n = document.createElement("span"),
+          v = document.createElement("span");
+        n.textContent = name;
+        v.textContent = "¥" + value.toFixed(2);
+        label.append(n, v);
+        const svg = el("svg", {
+          viewBox: "0 0 600 5",
+          preserveAspectRatio: "none",
+          "aria-hidden": true,
+        });
+        svg.append(
+          el("rect", {
+            x: 0,
+            y: 0,
+            width: (600 * value) / rankMax,
+            height: 5,
+            rx: 2,
+          }),
+        );
+        row.append(label, svg);
+        row.onclick = () =>
+          (document.getElementById("merchantNote").textContent =
+            name + " · ¥" + value.toFixed(2));
+        document.getElementById("ranking").append(row);
+      });
+      if (matchMedia("(hover:hover)").matches)
+        document.querySelector(".summary").onpointermove = (e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--x", e.clientX - r.left + "px");
+          e.currentTarget.style.setProperty("--y", e.clientY - r.top + "px");
+        };
+    </script>
+  </body>
 </html>
