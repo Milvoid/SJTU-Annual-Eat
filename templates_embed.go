@@ -150,16 +150,23 @@ func reportForSession(raw []byte, year int, origin string) ([]byte, error) {
 	v.buildPlaces(r)
 	v.buildMoments(r)
 	v.Tiles = []tile{
-		{"total", "mini-book", word("summary.labels.total"), v.Total},
-		{"breakfast", "mini-bowl", word("day.labels.breakfast"), strconv.Itoa(r.BreakfastCount)},
-		{"lunch", "mini-stack", word("day.labels.lunch"), strconv.Itoa(r.LunchCount)},
-		{"dinner", "mini-bowl", word("day.labels.dinner"), strconv.Itoa(r.DinnerCount)},
-		{"frequent", "mini-map", word("summary.labels.frequent") + " " + r.MostFrequentLocation, strconv.Itoa(r.MostFrequentCount)},
-		{"spent", "mini-map", word("summary.labels.spent") + " " + r.MostSpentLocation, money(r.MostSpentAmount)},
-		{"max", "mini-stack", word("summary.labels.max"), money(r.MaxMealAmount)},
-		{"earliest", "mini-clock", word("summary.labels.earliest"), r.Earliest.Format("15:04")},
-		{"peak", "mini-book", word("summary.labels.peak_month"), fmt.Sprintf("%02d", r.PeakMonth)},
-		{"first", "mini-calendar", word("summary.labels.first"), r.First.Format("1月2日")},
+		{"total", "campus-card", word("summary.labels.total"), v.Total},
+		{"breakfast", "sunrise", word("day.labels.breakfast"), strconv.Itoa(r.BreakfastCount)},
+		{"lunch", "sun", word("day.labels.lunch"), strconv.Itoa(r.LunchCount)},
+		{"dinner", "moon", word("day.labels.dinner"), strconv.Itoa(r.DinnerCount)},
+		{"max", "stack", word("summary.labels.max"), money(r.MaxMealAmount)},
+		{"earliest", "alarm", word("summary.labels.earliest"), r.Earliest.Format("15:04")},
+		{"peak", "bars", word("summary.labels.peak_month"), fmt.Sprintf("%02d", r.PeakMonth)},
+		{"first", "calendar", word("summary.labels.first"), r.First.Format("1月2日")},
+	}
+	if len(v.Cards) == 2 {
+		for _, card := range v.Cards {
+			id, icon, value := "spent", "store", card.Amount
+			if card.Frequent {
+				id, icon, value = "frequent", "repeat", card.Count
+			}
+			v.Tiles = append(v.Tiles, tile{id, icon, word("summary.labels."+id) + " " + card.Name, value})
+		}
 	}
 	var b bytes.Buffer
 	err = pages.ExecuteTemplate(&b, "report.html", v)

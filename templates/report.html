@@ -38,10 +38,11 @@
  {{if $r.Badges}}<span class="badge">{{range $r.Badges}}<span>{{.}}</span>{{end}}</span>{{end}}
  <strong class="{{if largeMoney $r.Amount}}smaller{{end}}">{{$r.Amount}}</strong><i class="chevron" aria-hidden="true"></i><i class="proportion" style="width:{{$r.Percent}}%"></i></summary><p>{{$r.Detail}}</p>{{range $r.Nested}}<p class="nested"><span class="badge">{{range .Badges}}{{.}}{{end}}</span> <span class="merchant" title="{{.Name}}">{{.Name}}</span> {{.Amount}}</p>{{end}}</details>{{end}}</div>
  {{if .PlaceNote}}<p>{{.PlaceNote}}</p>{{end}}
- <div class="place-cards">{{range .Cards}}<article class="card"><div class="place-metrics">
+ <div class="place-cards">{{range .Cards}}<article class="card{{if and .Frequent .Spent}} shared-place{{end}}">
+ {{if and .Frequent .Spent}}<h3 class="merchant" title="{{.Name}}">{{.Name}}</h3>{{end}}<div class="place-metrics">
  {{if .Frequent}}<div><div class="eyebrow">{{word "place.badge_frequent"}}</div><strong class="card-num">{{.Count}}</strong></div>{{end}}
  {{if .Spent}}<div><div class="eyebrow">{{word "place.badge_spent"}}</div><strong class="card-num {{if largeMoney .Amount}}smaller{{end}}">{{.Amount}}</strong></div>{{end}}</div>
- <h3 class="merchant" title="{{.Name}}">{{.Name}}</h3>
+ {{if not (and .Frequent .Spent)}}<h3 class="merchant" title="{{.Name}}">{{.Name}}</h3>{{end}}
  {{if not $.PlaceNote}}<p>{{.Line}}</p>{{else if not .Spent}}<p>{{.Amount}}</p>{{else if not .Frequent}}<p>{{.Count}}</p>{{end}}</article>{{end}}</div>
 </div></section>
 <section data-palette="first" id="moments" class="chapter page" aria-labelledby="moments-title"><div class="wrap">
@@ -50,9 +51,14 @@
  <p class="when">{{.Date}} <time>{{.Time}}</time></p><strong class="card-num {{if largeMoney .Amount}}smaller{{end}}">{{.Amount}}</strong>
  <div class="merchant" title="{{.Name}}">{{.Name}}</div><p class="caption">{{.Line}}</p></article>{{end}}</div>
 </div></section>
-<section data-palette="base" id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster">
+<section data-palette="base" id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster{{if eq (len .Cards) 1}} shared-merchant{{end}}">
  <h2 id="summary-title" class="card">{{.SummaryTitle}}</h2>
  {{range .Tiles}}<article class="card tile" data-metric="{{.ID}}" style="grid-area:{{.ID}}">{{art .Art}}<b class="tile-value {{if largeMoney .Value}}smaller{{end}}" title="{{.Value}}">{{.Value}}</b><span title="{{.Label}}">{{.Label}}</span></article>{{end}}
+ {{if eq (len .Cards) 1}}{{with index .Cards 0}}<article class="card tile merchant-tile" data-metric="merchant">
+ <div class="tile-merchant">{{art "store"}}<h3 class="merchant" title="{{.Name}}">{{.Name}}</h3></div>
+ <div><b class="tile-value">{{.Count}}</b><span>{{word "summary.labels.frequent"}}</span></div>
+ <div><b class="tile-value {{if largeMoney .Amount}}smaller{{end}}">{{.Amount}}</b><span>{{word "summary.labels.spent"}}</span></div>
+ </article>{{end}}{{end}}
 </div><footer><div class="actions"><a id="download" class="button primary" download="SJTU-Annual-Report.html" href="/download">{{word "summary.download"}}</a>
  <button id="export">{{word "summary.export"}}</button><a class="button" id="regenerate" href="/" data-origin="{{.Origin}}">{{word "summary.regenerate"}}</a></div>
  <p>{{word "summary.credits"}} <a href="{{word "summary.project_url"}}" rel="noreferrer">{{word "summary.project_url"}}</a></p></footer></section>

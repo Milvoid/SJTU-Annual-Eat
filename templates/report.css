@@ -26,7 +26,6 @@
 }
 .cover h1 {
   font-size: clamp(46px, 5.6vw, 84px);
-  font-weight: 700;
   view-transition-name: report-title;
 }
 .cover p {
@@ -453,6 +452,9 @@ figcaption,
   grid-template-rows: repeat(3, minmax(0, 1fr));
   grid-template-areas: "total total total breakfast breakfast lunch dinner dinner" "frequent frequent title title title title spent spent" "max max earliest earliest earliest peak first first";
 }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .poster.awaiting-reveal > .card { opacity: 0; }
+}
 .poster .card {
   display: flex;
   flex-flow: column;
@@ -752,6 +754,85 @@ footer p a {
   display: flex;
   gap: clamp(24px, 7vw, 100px);
 }
+.pin-base {
+  fill: var(--symbol-paint);
+  fill-opacity: 0.18;
+  stroke-opacity: 0.55;
+}
+.place-cards .shared-place {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(max-content, 1.15fr);
+  align-items: center;
+  column-gap: clamp(12px, 4vw, 48px);
+  row-gap: 16px;
+}
+.shared-place h3 {
+  font-weight: 600;
+  font-size: clamp(26px, 4.2vw, 60px);
+  margin: 0;
+}
+.shared-place .place-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: clamp(18px, 4vw, 60px);
+}
+.shared-place p {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--divider);
+  padding-top: 14px;
+}
+.poster.shared-merchant {
+  grid-template-areas:
+    "total total total breakfast breakfast lunch dinner dinner"
+    "max max title title title title first first"
+    "merchant merchant merchant merchant earliest earliest peak peak";
+}
+.poster .merchant-tile {
+  --tile-color: var(--system-green);
+  grid-area: merchant;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(12px, 2vw, 32px);
+  padding: 0 clamp(14px, 2.5vw, 40px);
+  text-align: center;
+}
+.tile-merchant .art {
+  margin: 0 auto;
+}
+.tile-merchant h3 {
+  font-size: clamp(17px, 2vw, 30px);
+  font-weight: 600;
+}
+.merchant-tile .tile-value {
+  max-width: none;
+}
+.merchant-tile > div:last-child .tile-value {
+  color: var(--system-cyan);
+}
+.merchant-tile span {
+  font-size: 14px;
+  color: var(--secondary-text);
+}
+@media (max-width: 680px) {
+  .poster.shared-merchant {
+    grid-template-areas:
+      "total total total total peak peak"
+      "breakfast breakfast lunch lunch dinner dinner"
+      "title title title title title title"
+      "merchant merchant merchant merchant merchant merchant"
+      "max max earliest earliest first first";
+  }
+  .place-cards .shared-place {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 18px 14px;
+  }
+  .shared-place .place-metrics { display: flex; gap: 12px; }
+  .shared-place .card-num { font-size: clamp(26px, 7.8vw, 44px); }
+  .shared-place .card-num.smaller { font-size: clamp(21px, 6vw, 34px); }
+  .shared-place .eyebrow { margin-bottom: 4px; }
+  .poster .merchant-tile { padding: 0 20px; gap: 16px; }
+  .merchant-tile span { font-size: 13px; }
+}
 .tile > span {
   max-width: 96%;
   overflow: hidden;
@@ -785,27 +866,53 @@ footer p a {
   -webkit-background-clip: text;
   color: transparent;
 }
-.digit-window {
-  display: inline-block;
-  height: 1em;
-  line-height: 1em;
-  overflow: clip;
-  vertical-align: -0.06em;
-  mask-image: linear-gradient(
-    transparent,
-    currentColor 12%,
-    currentColor 88%,
-    transparent
-  );
-  color: inherit;
+.hero-num:has(.number-run),
+.card-num:has(.number-run) {
+  background: none;
+  letter-spacing: 0;
 }
-.digit-strip,
-.digit-strip i {
+.number-run {
+  display: inline-flex;
+  vertical-align: top;
+  line-height: inherit;
+}
+.number-run > span {
+  color: color-mix(in srgb, var(--tone-b) var(--ink-position), var(--tone-a));
+}
+.digit-slot {
+  position: relative;
   display: block;
-  font-style: normal;
+  flex: 0 0 1ch;
+  width: 1ch;
+  height: 1lh;
+  overflow: hidden;
+  text-align: center;
 }
-.rolling {
-  color: var(--tone-a);
+.digit-face,
+.digit-slot::before {
+  position: absolute;
+  inset: 0;
+}
+.digit-slot[data-from]::before {
+  content: attr(data-from);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling [data-from]:not([data-from=""])::before {
+    animation: digit-out 460ms var(--delay) backwards;
+  }
+  .rolling [data-from] .digit-face {
+    animation: digit-in 460ms var(--delay) backwards;
+  }
+}
+@keyframes digit-out {
+  from { opacity: 1; transform: translateY(0); }
+  45%, to { opacity: 0; transform: translateY(-70%); }
+}
+@keyframes digit-in {
+  from { opacity: 0; transform: translateY(75%); }
+  27% { opacity: 0; }
+  to { opacity: 1; transform: translateY(0); }
 }
 .tile {
   --symbol-paint: var(--tile-color);

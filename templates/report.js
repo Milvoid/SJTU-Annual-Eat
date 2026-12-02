@@ -85,6 +85,7 @@ const bands = steps.map((step) => [
   Number(step.dataset.end),
 ]);
 let lastProgress = -1;
+let centerWidths = [];
 let positions = [],
   sectionTops = [],
   pending = false;
@@ -96,6 +97,8 @@ function measure() {
       scrollY + rect.top + rect.height / 2 - innerHeight * (mobile ? 0.65 : 0.5)
     );
   });
+  centerWidths = centers.map((node) => node.querySelector("b").offsetWidth);
+  lastProgress = -1;
   sectionTops = sections.map((el) => el.getBoundingClientRect().top + scrollY);
   update();
 }
@@ -123,7 +126,20 @@ function update() {
   const weights = steps.map(
     (_, k) => (k === i ? 1 - mix : 0) + (k === j ? mix : 0),
   );
-  centers.forEach((node, k) => (node.style.opacity = weights[k]));
+  // Align the right edges of both values throughout the handoff, then settle
+  // the surviving value exactly in the middle of the ring.
+  const phase = motion.matches ? Number(mix >= 0.5) : mix;
+  const width = centerWidths[i] * (1 - phase) + centerWidths[j] * phase;
+  centers.forEach((node, k) => {
+    const weight = (k === i ? 1 - phase : 0) + (k === j ? phase : 0);
+    const opacity = Math.max(0, 2 * weight - 1);
+    node.style.opacity = opacity;
+    if (opacity === 0) return;
+    const shift = (k === i ? -1 : 1) * (1 - weight) * 32;
+    node.style.transform = "translateY(" + shift + "px)";
+    node.querySelector("b").style.transform =
+      "translateX(" + (width - centerWidths[k]) / 2 + "px)";
+  });
   arcs.forEach((arc, h) => {
     let opacity = 0;
     bands.forEach(([begin, end], k) => {
@@ -149,54 +165,43 @@ measure();
 
 let entryChapter = null;
 let nextDrawing = 0;
-// Reserve the final glyph widths. Only the strips move, so no layout or scroll positions change.
-function rollNumber(el) {
-  if (!el || motion.matches) return;
-  const exact = el.textContent;
-  el.setAttribute("aria-label", exact);
-  el.classList.add("rolling");
-  const fragment = document.createDocumentFragment();
-  const strips = [];
-  for (const char of exact) {
-    if (!/\d/.test(char)) {
-      fragment.append(char);
-      continue;
+// Lay out the final slots before the first paint. The starting zero is
+// right-aligned in the integer field, and separators never enter a reel.
+function prepareNumber(el) {
+  const value = el.textContent;
+  const units = (value.split(".")[0]).length - 1;
+  const run = document.createElement("span");
+  run.className = "number-run";
+  run.setAttribute("aria-hidden", "true");
+  const readable = document.createElement("span");
+  readable.className = "sr";
+  readable.textContent = value;
+  for (const [index, char] of Array.from(value).entries()) {
+    const part = document.createElement("span");
+    part.style.setProperty("--ink-position", (index * 100 / Math.max(1, value.length - 1)) + "%");
+    if (/\d/.test(char)) {
+      part.className = "digit-slot";
+      const from = index < units ? "" : "0";
+      if (from !== char) {
+        part.dataset.from = from;
+        part.style.setProperty("--delay", Math.min(index, 6) * 22 + "ms");
+      }
+      const face = document.createElement("span");
+      face.className = "digit-face";
+      face.textContent = char;
+      part.append(face);
+    } else {
+      part.textContent = char;
     }
-    const windowEl = document.createElement("span"),
-      strip = document.createElement("span");
-    windowEl.className = "digit-window";
-    strip.className = "digit-strip";
-    windowEl.setAttribute("aria-hidden", "true");
-    for (let offset = 3; offset >= 0; offset--) {
-      const digit = document.createElement("i");
-      digit.textContent = String((Number(char) + 10 - offset) % 10);
-      strip.append(digit);
-    }
-    windowEl.append(strip);
-    fragment.append(windowEl);
-    strips.push(strip);
+    run.append(part);
   }
-  if (!strips.length) {
-    el.classList.remove("rolling");
-    return;
-  }
-  el.replaceChildren(fragment);
-  const animations = strips.map((strip, i) => {
-    const delay = (120 * i) / Math.max(1, strips.length - 1);
-    return animateNode(
-      strip,
-      [
-        { transform: "translateY(0)", opacity: 0.36 },
-        { transform: "translateY(-75%)", opacity: 1 },
-      ],
-      { duration: 900 - delay, delay, easing, fill: "both" },
-    );
-  });
-  Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-    el.textContent = exact;
-    el.classList.remove("rolling");
-  });
+  el.replaceChildren(readable, run);
 }
+document.querySelectorAll(".hero-num,.card-num").forEach(prepareNumber);
+function rollNumber(el) {
+  if (!motion.matches) el.classList.add("rolling");
+}
+document.querySelector(".poster").classList.add("awaiting-reveal");
 const reveal = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -271,9 +276,16 @@ const reveal = new IntersectionObserver(
         draw(target.querySelector("svg"), delay);
         nextDrawing = now + delay + 1080;
       } else {
-        appear(target);
-        target.querySelectorAll(".tile-value").forEach(rollNumber);
-        target.querySelectorAll(".tile .art").forEach((svg) => draw(svg));
+        // Grid order differs between desktop and phone. Reveal in reading order.
+        target.classList.remove("awaiting-reveal");
+        const cards = [...target.children].sort(
+          (a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft,
+        );
+        cards.forEach((card, i) =>
+          animateNode(card, [{ opacity: 0 }, { opacity: 1 }], {
+            delay: 60 * i, duration: 320, easing: "ease-out", fill: "backwards",
+          }),
+        );
       }
     }
   },

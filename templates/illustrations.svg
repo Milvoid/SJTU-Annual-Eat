@@ -40,10 +40,11 @@
 {{define "calendar"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "calendar-shell"}}<path pathLength="1" d="M27 36L33 32V47"/></svg>{{end}}
 
 {{define "map"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="soft" pathLength="1" d="M12 55H36A8 8 0 0 0 36 39H29A5 5 0 0 1 29 29H34"/>
-  <path class="tint" d="M38 38C35 34 25 24 25 18A13 13 0 0 1 51 18C51 24 41 34 38 38Z"/>
-  <path pathLength="1" d="M38 38C35 34 25 24 25 18A13 13 0 0 1 51 18C51 24 41 34 38 38Z"/>
-  <circle cx="38" cy="18" r="4.5" pathLength="1"/><circle class="solid" cx="12" cy="55" r="3"/>
+  <path class="pin-base" d="M39 39C35 33 25 24 25 17A14 14 0 0 1 53 17C53 24 43 34 39 39Z"/>
+  <path pathLength="1" d="M39 39C35 33 25 24 25 17A14 14 0 0 1 53 17C53 24 43 34 39 39Z"/>
+  <circle cx="39" cy="17" r="4.5" pathLength="1"/>
+  <path class="soft" pathLength="1" d="M39 43H33A6 6 0 0 0 33 55H40A3 3 0 0 1 40 61H13"/>
+  <circle class="solid" cx="13" cy="61" r="2.5"/>
 </svg>{{end}}
 {{define "stack"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
   <path class="tint" d="M8 15H49A20.5 16 0 0 1 8 15Z"/>
@@ -56,9 +57,32 @@
   <path pathLength="1" d="M32 21V33L40 38M12 16A11 11 0 0 1 23 8M41 8A11 11 0 0 1 52 16M20 49L16 55M44 49L48 55"/>
 </svg>{{end}}
 
-{{define "mini-book"}}{{template "book"}}{{end}}
-{{define "mini-calendar"}}{{template "calendar"}}{{end}}
-{{define "mini-map"}}{{template "map"}}{{end}}
-{{define "mini-stack"}}{{template "stack"}}{{end}}
-{{define "mini-clock"}}{{template "alarm"}}{{end}}
-{{define "mini-bowl"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "bowl-body"}}<path pathLength="1" d="M32 21C36 15 28 15 32 9"/></svg>{{end}}
+{{define "campus-card"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <rect class="tint" x="6" y="15" width="52" height="34" rx="7"/>
+  <rect x="6" y="15" width="52" height="34" rx="7"/>
+  <rect x="14" y="23" width="10" height="9" rx="2"/>
+  <path d="M14 40H28M35 40H41M43 23Q50 28 43 33M47 19Q59 28 47 37"/>
+</svg>{{end}}
+{{define "bars"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="tint" d="M10 49V33H19V49ZM27 49V23H36V49ZM44 49V12H53V49Z"/>
+  <path d="M10 49V33H19V49ZM27 49V23H36V49ZM44 49V12H53V49ZM6 55H58"/>
+</svg>{{end}}
+{{define "sunrise"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="tint" d="M17 40A15 15 0 0 1 47 40Z"/>
+  <path d="M17 40A15 15 0 0 1 47 40M7 40H57M16 48H48M32 12V18M11 22L16 27M53 22L48 27"/>
+</svg>{{end}}
+{{define "sun"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <circle class="tint" cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="12"/>
+  <path d="M32 6V13M32 51V58M6 32H13M51 32H58M13 13L18 18M46 46L51 51M13 51L18 46M46 18L51 13"/>
+</svg>{{end}}
+{{define "moon"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="tint" d="M43 10A23 23 0 1 0 54 42A24 24 0 0 1 43 10Z"/>
+  <path d="M43 10A23 23 0 1 0 54 42A24 24 0 0 1 43 10Z"/>
+</svg>{{end}}
+{{define "repeat"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M10 31V28A10 10 0 0 1 20 18H51M42 10L51 18L42 26M54 33V36A10 10 0 0 1 44 46H13M22 38L13 46L22 54"/>
+</svg>{{end}}
+{{define "store"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="tint" d="M10 28L16 14H48L54 28Z"/>
+  <path d="M10 28L16 14H48L54 28M10 28Q15 39 21 28Q26 39 32 28Q38 39 43 28Q49 39 54 28M14 34V52H50V34M26 52V39H37V52"/>
+</svg>{{end}}

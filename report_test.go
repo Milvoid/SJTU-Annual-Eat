@@ -98,3 +98,37 @@ func TestWebFetchStreamsStagesThenPublishes(t *testing.T) {
 		t.Fatal("incomplete report flow", events)
 	}
 }
+
+func TestMerchantCardsAgreeAcrossChapters(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		spend  int
+		merged bool
+	}{
+		{"one leader", 1, true},
+		{"different leaders", 20, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// A is visited twice. B's single purchase determines who leads by amount.
+			raw := []byte(`{"entities":[
+				{"merchant":"A","amount":-4,"payTime":1740888000},
+				{"merchant":"A","amount":-4,"payTime":1740974400},
+				{"merchant":"B","amount":-` + strconv.Itoa(tc.spend) + `,"payTime":1741060800}
+			]}`)
+			report, err := renderReport(raw, 2025)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for marker, want := range map[string]bool{
+				`<article class="card shared-place">`: tc.merged,
+				` data-metric="merchant"`:             tc.merged,
+				` data-metric="frequent"`:             !tc.merged,
+				` data-metric="spent"`:                !tc.merged,
+			} {
+				if bytes.Contains(report, []byte(marker)) != want {
+					t.Errorf("expected %q present=%t", marker, want)
+				}
+			}
+		})
+	}
+}
