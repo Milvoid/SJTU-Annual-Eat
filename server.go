@@ -50,7 +50,7 @@ func runWeb(args []string) error {
 		if err != nil {
 			return err
 		}
-		report, err := reportForSession(raw, 0, base)
+		report, err := reportForSession(raw, 0, base, "")
 		if errors.Is(err, analysis.ErrEmpty) {
 			s.initialEmpty = true
 		} else if err != nil {
@@ -246,6 +246,7 @@ func (s *webSession) generate(w http.ResponseWriter, r *http.Request, kind strin
 	var raw []byte
 	var err error
 	year := 0
+	var dates string
 	if kind == "import" {
 		raw, err = io.ReadAll(r.Body)
 		if err != nil {
@@ -271,6 +272,7 @@ func (s *webSession) generate(w http.ResponseWriter, r *http.Request, kind strin
 			return
 		}
 		year = y
+		dates = reportDates(begin, finish)
 		s.mu.Lock()
 		s.state = ""
 		s.mu.Unlock()
@@ -294,7 +296,7 @@ func (s *webSession) generate(w http.ResponseWriter, r *http.Request, kind strin
 	if kind == "fetch" {
 		send("progress", "progress_build")
 	}
-	report, err := reportForSession(raw, year, s.origin)
+	report, err := reportForSession(raw, year, s.origin, dates)
 	if err != nil {
 		if errors.Is(err, analysis.ErrEmpty) {
 			fail("error_empty")

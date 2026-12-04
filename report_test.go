@@ -99,7 +99,7 @@ func TestWebFetchStreamsStagesThenPublishes(t *testing.T) {
 	}
 }
 
-func TestMerchantCardsAgreeAcrossChapters(t *testing.T) {
+func TestMerchantRowsAgreeAcrossChapters(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		spend  int
@@ -120,15 +120,31 @@ func TestMerchantCardsAgreeAcrossChapters(t *testing.T) {
 				t.Fatal(err)
 			}
 			for marker, want := range map[string]bool{
-				`<article class="card shared-place">`: tc.merged,
-				` data-metric="merchant"`:             tc.merged,
-				` data-metric="frequent"`:             !tc.merged,
-				` data-metric="spent"`:                !tc.merged,
+				`<article class="place-detail shared-place">`: tc.merged,
+				` data-metric="merchant"`:                     tc.merged,
+				` data-metric="frequent"`:                     !tc.merged,
+				` data-metric="spent"`:                        !tc.merged,
 			} {
 				if bytes.Contains(report, []byte(marker)) != want {
 					t.Errorf("expected %q present=%t", marker, want)
 				}
 			}
 		})
+	}
+}
+
+func TestPeakLightUsesSceneHours(t *testing.T) {
+	for _, tc := range []struct {
+		hour  int
+		scene string
+	}{
+		{4, "night"}, {5, "morning"}, {9, "morning"}, {10, "noon"},
+		{14, "noon"}, {15, "dusk"}, {18, "dusk"}, {19, "night"},
+	} {
+		var view reportView
+		view.buildDay(&analysis.ReportData{TimeDistribution: map[string]int{strconv.Itoa(tc.hour): 1}})
+		if view.PeakScene != tc.scene {
+			t.Errorf("peak at %02d: got %s, want %s", tc.hour, view.PeakScene, tc.scene)
+		}
 	}
 }

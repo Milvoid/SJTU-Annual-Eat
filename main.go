@@ -98,6 +98,7 @@ func runCLI(args []string) error {
 	var raw []byte
 	var err error
 	year := 0
+	var dates string
 	if *input != "" {
 		raw, err = os.ReadFile(*input)
 	} else {
@@ -106,6 +107,7 @@ func runCLI(args []string) error {
 		if err != nil {
 			return err
 		}
+		dates = reportDates(begin, finish)
 		state := randomKey()
 		var address string
 		address, err = getdata.BuildAuthorizationURL(state)
@@ -131,7 +133,7 @@ func runCLI(args []string) error {
 	if err != nil {
 		return err
 	}
-	report, err := renderReport(raw, year)
+	report, err := reportForSession(raw, year, "", dates)
 	if err != nil {
 		return err
 	}

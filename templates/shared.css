@@ -1,145 +1,67 @@
 :root {
-  color-scheme: light dark;
-  --background: #fbfbfd;
-  --section: #f5f5f7;
-  --surface: #ffffff;
-  --secondary-surface: #f5f5f7;
-  --text: #1d1d1f;
-  --secondary-text: #6e6e73;
-  --tertiary-text: #86868b;
-  --divider: rgba(0, 0, 0, 0.08);
-  --neutral-bar: #e8e8ed;
-  --system-blue: #007aff;
-  --system-indigo: #5856d6;
-  --system-purple: #af52de;
-  --system-pink: #ff2d55;
-  --system-orange: #ff9500;
-  --system-yellow: #ffcc00;
-  --system-green: #34c759;
-  --system-cyan: #30b0c7;
-  --white: #fff;
-  --glass: rgba(255, 255, 255, 0.68);
-  --glass-rim: rgba(255, 255, 255, 0.85);
-  --reflection: rgba(255, 255, 255, 0.1);
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  --halo-a: 11%;
-  --halo-b: 8%;
-  --tone-a: var(--system-blue);
-  --tone-b: var(--system-indigo);
-  --curve: linear(
-    0,
-    0.0754,
-    0.235,
-    0.4131,
-    0.5762,
-    0.7102,
-    0.8125,
-    0.886,
-    0.9362,
-    0.9684,
-    0.988,
-    0.9988,
-    1.0041,
-    1.0061,
-    1.0062,
-    1.0054,
-    1.0043,
-    1.0032,
-    1.0023,
-    1.0015,
-    1
+  --morning-base: #fbf8f4;
+  --morning-one: #ffd8c4;
+  --morning-two: #ffe6cf;
+  --morning-accent: #ff8a4c;
+  --noon-base: #fcfaf3;
+  --noon-one: #ffe59a;
+  --noon-two: #fff0c2;
+  --noon-accent: #e3a300;
+  --dusk-base: #f9f1ee;
+  --dusk-one: #ffb48f;
+  --dusk-two: #f7a1a8;
+  --dusk-accent: #ec5f78;
+  --shade-base: #f6f8f2;
+  --shade-one: #cfe2c2;
+  --shade-two: #e2edcf;
+  --shade-accent: #4f8a4b;
+  --night-base: #15161d;
+  --night-one: #ffb547;
+  --night-two: #ff9e5e;
+  --night-accent: #ffb547;
+  --day-ink: #26221f;
+  --day-muted: #6f665e;
+  --night-ink: #f5eee3;
+  --night-muted: #b9ae9f;
+  --paper: #fffdf8;
+  --ground: var(--night-base);
+  --ink: var(--night-ink);
+  --muted: var(--night-muted);
+  --one: var(--night-one);
+  --two: var(--night-two);
+  --accent: var(--night-accent);
+  --x1: 50vw;
+  --y1: 31vh;
+  --x2: 50vw;
+  --y2: 31vh;
+  --intensity1: 24%;
+  --intensity2: 12%;
+  --noise: 0.06;
+  --field1: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--one) var(--intensity1), transparent),
+    transparent
   );
-  --small-spring: linear(
-    0,
-    0.0784,
-    0.2517,
-    0.4517,
-    0.6377,
-    0.7897,
-    0.9017,
-    0.9761,
-    1.0198,
-    1.0405,
-    1.046,
-    1.0424,
-    1.0344,
-    1.0252,
-    1.0167,
-    1.0097,
-    1.0045,
-    1.0011,
-    0.9991,
-    0.9981,
-    1
+  --field2: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--two) var(--intensity2), transparent),
+    transparent
   );
-  --round: 28px;
-  --num:
-    ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", system-ui,
-    sans-serif;
-  font:
-    19px/1.5 -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Text",
-    "PingFang SC",
-    "Microsoft YaHei UI",
-    system-ui,
-    sans-serif;
-  background: var(--background);
-  color: var(--text);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --section: #161617;
-    --surface: #1c1c1e;
-    --secondary-surface: #2c2c2e;
-    --text: #f5f5f7;
-    --secondary-text: #a1a1a6;
-    --tertiary-text: #6e6e73;
-    --divider: rgba(255, 255, 255, 0.1);
-    --neutral-bar: #3a3a3c;
-    --system-blue: #0a84ff;
-    --system-indigo: #5e5ce6;
-    --system-purple: #bf5af2;
-    --system-pink: #ff375f;
-    --system-orange: #ff9f0a;
-    --system-yellow: #ffd60a;
-    --system-green: #30d158;
-    --system-cyan: #40c8e0;
-    --glass: rgba(28, 28, 30, 0.72);
-    --glass-rim: rgba(255, 255, 255, 0.26);
-    --shadow: none;
-    --halo-a: 18%;
-    --halo-b: 14%;
-  }
-}
-[data-palette="day"] {
-  --tone-a: var(--system-indigo);
-  --tone-b: var(--system-blue);
-}
-[data-palette="place"] {
-  --tone-a: var(--system-green);
-  --tone-b: var(--system-cyan);
-}
-[data-palette="first"] {
-  --tone-a: var(--system-orange);
-  --tone-b: var(--system-pink);
-}
-.moment:nth-child(2) {
-  --tone-a: var(--system-pink);
-  --tone-b: var(--system-purple);
-}
-.moment:nth-child(3) {
-  --tone-a: var(--system-indigo);
-  --tone-b: var(--system-blue);
+  --rule: color-mix(in srgb, var(--ink) 12%, transparent);
+  --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --digits: "Fraunces", ui-serif, Georgia, serif;
+  --body:
+    "PingFang SC", "Microsoft YaHei UI", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  font: 400 18px/1.75 var(--body);
+  color: var(--ink);
+  background: var(--ground);
 }
 * {
   box-sizing: border-box;
 }
-body {
-  margin: 0;
-  isolation: isolate;
-}
+body,
 h1,
 h2,
 h3,
@@ -147,57 +69,86 @@ p,
 figure {
   margin: 0;
 }
+body {
+  isolation: isolate;
+}
 h1,
-h2,
-h3 {
-  line-height: 1.16;
+h2 {
+  font: 600 52px/1.3 var(--serif);
+  letter-spacing: 0;
   text-wrap: balance;
 }
-h1,
-h2 {
-  font-weight: 600;
-  letter-spacing: -0.045em;
-}
-h2 {
-  font-size: 56px;
-  letter-spacing: -0.01em;
-}
 h3 {
-  font-size: 24px;
+  font-size: 22px;
+  line-height: 1.45;
+  font-weight: 600;
 }
 p {
-  color: var(--secondary-text);
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
   text-wrap: pretty;
+}
+small,
+.eyebrow,
+.chart-note,
+figcaption {
+  font-size: 14px;
+  color: var(--muted);
+}
+.amount,
+.number,
+.ring-value b,
+.ordinal,
+.month-index,
+.peak-label,
+.ticks {
+  font-family: var(--digits);
+  font-weight: 500;
+  font-optical-sizing: none;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100,
+    "WONK" 0;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 a {
   color: inherit;
+  text-underline-offset: 0.22em;
 }
 button,
 input {
-  color: inherit;
   font: inherit;
+  color: inherit;
 }
 button,
 .button {
+  appearance: none;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  border: 1px solid var(--divider);
-  background: var(--secondary-surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
   border-radius: 999px;
-  padding: 0.65em 1.25em;
-  font-size: 16px;
-  font-weight: 550;
+  padding: 0.55em 1.5em;
+  color: var(--ink);
+  background: transparent;
+  font: 500 16px/1.6 var(--body);
   text-decoration: none;
 }
+button:hover,
+.button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
 .primary {
-  color: var(--background);
-  background: var(--text);
+  background: var(--night-accent);
+  border-color: transparent;
+  color: var(--night-base);
+}
+.primary:hover {
+  background: color-mix(in srgb, var(--night-accent) 89%, var(--night-base));
 }
 :focus-visible {
-  outline: 2px solid var(--system-blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 [hidden] {
   display: none !important;
@@ -210,81 +161,93 @@ button,
   overflow: hidden;
   white-space: nowrap;
 }
-.art {
-  display: block;
-  width: 132px;
-  max-width: 100%;
-  height: auto;
-  overflow: visible;
-  fill: none;
-  stroke: var(--symbol-paint, url(#blue-indigo));
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.symbol-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
+.atmosphere,
+.grain {
+  position: fixed;
+  inset: 0;
   pointer-events: none;
 }
-.art .tint {
-  fill: var(--symbol-paint, url(#blue-indigo));
-  fill-opacity: 0.13;
-  stroke: none;
+.atmosphere {
+  z-index: -1;
+  overflow: clip;
+  background: var(--ground);
 }
-.art .solid {
-  fill: var(--symbol-paint, url(#blue-indigo));
-  stroke: none;
+.lights {
+  position: absolute;
+  inset: 0;
 }
-.art .soft {
-  opacity: 0.52;
+.lights i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 88vw;
+  height: 88vw;
+  background: var(--field1);
+  transform: translate(calc(var(--x1) - 44vw), calc(var(--y1) - 44vw));
 }
-.art .key-shell {
-  fill: var(--secondary-surface);
-  stroke: var(--tertiary-text);
+.lights i + i {
+  width: 110vw;
+  height: 110vw;
+  background: var(--field2);
+  transform: translate(calc(var(--x2) - 55vw), calc(var(--y2) - 55vw));
 }
-.art .key-label {
-  font:
-    600 11px -apple-system,
-    BlinkMacSystemFont,
-    system-ui,
-    sans-serif;
-  fill: var(--text);
-  stroke: none;
-  text-anchor: middle;
+.grain {
+  z-index: 4;
+  mix-blend-mode: soft-light;
+  background-size: 256px 256px;
+  opacity: var(--noise);
 }
-.art .key-flash {
-  opacity: 0;
-  fill: var(--system-blue);
-  stroke: none;
+.bowl {
+  display: block;
+  width: 116px;
+  stroke: var(--night-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  overflow: visible;
 }
-.art .key-ctrl {
-  font-size: 8px;
+.steaming .steam {
+  animation: rising 3s var(--ease) 1.2s 3;
+}
+@keyframes rising {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  71% {
+    transform: translateY(1px);
+    opacity: 0;
+  }
 }
 @view-transition {
   navigation: auto;
 }
-::view-transition-group(root) {
-  animation: none;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.25s;
+::view-transition-group(report-title) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease);
 }
 @media (max-width: 680px) {
   :root {
-    font-size: 17px;
-    --round: 22px;
+    font-size: 16px;
   }
+  h1,
   h2 {
-    font-size: 34px;
+    font-size: 32px;
   }
   h3 {
-    font-size: 20px;
+    font-size: 19px;
   }
-  .art {
-    width: 120px;
+  small,
+  .eyebrow,
+  .chart-note,
+  figcaption {
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -299,39 +262,4 @@ button,
   ::view-transition-new(*) {
     animation: none !important;
   }
-}
-@keyframes title-travel {
-  from {
-    transform: var(--title-from);
-  }
-  to {
-    transform: var(--title-to);
-  }
-}
-::view-transition-group(report-title) {
-  animation: title-travel 0.4s var(--curve) both;
-  transform-origin: top left;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(report-title) {
-    animation: none !important;
-  }
-}
-
-:is(.button, button:not(.month, .quiet), .dots, .tooltip) {
-  background: linear-gradient(90deg, transparent, var(--glass-rim), transparent)
-    center top / 100% 1px no-repeat var(--glass);
-  border: 1px solid var(--divider);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-:is(.button, button).primary {
-  background-color: color-mix(in srgb, var(--text) 94%, transparent);
-  color: var(--surface);
-}
-:is(.button, button:not(.month)) {
-  transition: transform 0.35s var(--small-spring);
-}
-:is(.button, button:not(.month)):active {
-  transform: scale(0.97);
 }

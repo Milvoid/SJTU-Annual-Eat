@@ -17,17 +17,21 @@ import (
 	"SJTU-Annual-Eat/analysis"
 )
 
-//go:embed templates/*
+//go:embed templates/* assets/fonts/*.woff2 assets/fonts/*-OFL.txt
 var assets embed.FS
+var fontStyles = embeddedFonts()
 var words = loadCopy()
 var pages = template.Must(template.New("pages").Funcs(template.FuncMap{
-	"inc":        func(i int) int { return i + 1 },
-	"word":       word,
-	"titleParts": strings.Fields,
-	"largeMoney": func(value string) bool { n, err := strconv.ParseFloat(value, 64); return err == nil && n > 10000 },
-	"css":        func(name string) template.CSS { return template.CSS(asset(name + ".css")) },
-	"js":         func(name string) template.JS { return template.JS(asset(name + ".js")) },
-	"art":        illustration,
+	"fonts":       func() template.CSS { return fontStyles },
+	"sectionIDs":  func() []string { return []string{"cover", "year", "day", "place", "moments", "summary"} },
+	"mealInitial": func(label string) string { return string([]rune(label)[0]) },
+	"inc":         func(i int) int { return i + 1 },
+	"word":        word,
+	"titleParts":  strings.Fields,
+	"largeMoney":  func(value string) bool { n, err := strconv.ParseFloat(value, 64); return err == nil && n > 10000 },
+	"css":         func(name string) template.CSS { return template.CSS(asset(name + ".css")) },
+	"js":          func(name string) template.JS { return template.JS(asset(name + ".js")) },
+	"art":         illustration,
 }).ParseFS(assets, "templates/*.html"))
 
 func asset(name string) string {
@@ -36,6 +40,25 @@ func asset(name string) string {
 		panic(err)
 	}
 	return string(b)
+}
+
+func embeddedFonts() template.CSS {
+	var css strings.Builder
+	for _, f := range []struct{ family, file, weight, license string }{
+		{"Noto Serif SC", "noto", "600", "NotoSerifSC"},
+		{"Fraunces", "fraunces", "100 900", "Fraunces"},
+	} {
+		data, err := assets.ReadFile("assets/fonts/" + f.file + ".woff2")
+		if err != nil {
+			panic(err)
+		}
+		license, err := assets.ReadFile("assets/fonts/" + f.license + "-OFL.txt")
+		if err != nil {
+			panic(err)
+		}
+		fmt.Fprintf(&css, "/* %s */\n@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}\n", license, f.family, f.weight, base64.StdEncoding.EncodeToString(data))
+	}
+	return template.CSS(css.String())
 }
 
 func loadCopy() map[string]any {
@@ -87,9 +110,9 @@ type dayStep struct {
 	Begin, End         int
 }
 type hourArc struct {
-	D           string
-	Intensity   float64
-	Hour, Count int
+	D         string
+	Intensity float64
+	Hour      int
 }
 type placeRow struct {
 	Nested               []placeRow
@@ -101,8 +124,8 @@ type placeCard struct {
 	Name, Line, Amount, Count string
 	Frequent, Spent           bool
 }
-type moment struct{ Art, Label, Date, Time, Name, Amount, Line string }
-type tile struct{ ID, Art, Label, Value string }
+type moment struct{ Scene, Label, Date, Time, Name, Amount, Line string }
+type receiptRow struct{ Label, Value string }
 type reportView struct {
 	Origin, Backup                        string
 	Title, SummaryTitle                   string
@@ -115,12 +138,13 @@ type reportView struct {
 	Rows                                  []placeRow
 	Cards                                 []placeCard
 	Moments                               []moment
-	Tiles                                 []tile
+	SummaryRows                           []receiptRow
+	DateRange, PeakScene                  string
 }
 
-func renderReport(raw []byte, year int) ([]byte, error) { return reportForSession(raw, year, "") }
+func renderReport(raw []byte, year int) ([]byte, error) { return reportForSession(raw, year, "", "") }
 
-func reportForSession(raw []byte, year int, origin string) ([]byte, error) {
+func reportForSession(raw []byte, year int, origin, dates string) ([]byte, error) {
 	r, err := analysis.Analyze(raw, year)
 	if err != nil {
 		return nil, err
@@ -149,24 +173,15 @@ func reportForSession(raw []byte, year int, origin string) ([]byte, error) {
 	v.buildDay(r)
 	v.buildPlaces(r)
 	v.buildMoments(r)
-	v.Tiles = []tile{
-		{"total", "campus-card", word("summary.labels.total"), v.Total},
-		{"breakfast", "sunrise", word("day.labels.breakfast"), strconv.Itoa(r.BreakfastCount)},
-		{"lunch", "sun", word("day.labels.lunch"), strconv.Itoa(r.LunchCount)},
-		{"dinner", "moon", word("day.labels.dinner"), strconv.Itoa(r.DinnerCount)},
-		{"max", "stack", word("summary.labels.max"), money(r.MaxMealAmount)},
-		{"earliest", "alarm", word("summary.labels.earliest"), r.Earliest.Format("15:04")},
-		{"peak", "bars", word("summary.labels.peak_month"), fmt.Sprintf("%02d", r.PeakMonth)},
-		{"first", "calendar", word("summary.labels.first"), r.First.Format("1月2日")},
+	if dates == "" {
+		dates = reportDates(r.First, r.Last)
 	}
-	if len(v.Cards) == 2 {
-		for _, card := range v.Cards {
-			id, icon, value := "spent", "store", card.Amount
-			if card.Frequent {
-				id, icon, value = "frequent", "repeat", card.Count
-			}
-			v.Tiles = append(v.Tiles, tile{id, icon, word("summary.labels."+id) + " " + card.Name, value})
-		}
+	v.DateRange = dates
+	v.SummaryRows = []receiptRow{
+		{word("summary.labels.max"), money(r.MaxMealAmount)},
+		{word("summary.labels.earliest"), r.Earliest.Format("15:04")},
+		{word("summary.labels.peak_month"), strconv.Itoa(r.PeakMonth)},
+		{word("summary.labels.first"), r.First.Format("1月2日")},
 	}
 	var b bytes.Buffer
 	err = pages.ExecuteTemplate(&b, "report.html", v)
@@ -189,11 +204,11 @@ func (v *reportView) buildDay(r *analysis.ReportData) {
 		}
 	}
 	for h := 0; h < 24; h++ {
-		// Leave a gap between rounded arc ends, including at midnight.
-		start, end := (float64(h)+0.19)*math.Pi/12-math.Pi/2, (float64(h)+0.81)*math.Pi/12-math.Pi/2
-		d := fmt.Sprintf("M %.3f %.3f A 168 168 0 0 1 %.3f %.3f", 210+168*math.Cos(start), 210+168*math.Sin(start), 210+168*math.Cos(end), 210+168*math.Sin(end))
+		// The butt-ended arcs leave two degrees of daylight between hours.
+		start, end := (float64(h)+1.0/15)*math.Pi/12-math.Pi/2, (float64(h)+14.0/15)*math.Pi/12-math.Pi/2
+		d := fmt.Sprintf("M %.3f %.3f A 198 198 0 0 1 %.3f %.3f", 210+198*math.Cos(start), 210+198*math.Sin(start), 210+198*math.Cos(end), 210+198*math.Sin(end))
 		count := r.TimeDistribution[strconv.Itoa(h)]
-		v.Hours = append(v.Hours, hourArc{d, 0.15 + 0.85*float64(count)/float64(maxCount), h, count})
+		v.Hours = append(v.Hours, hourArc{d, 0.15 + 0.85*float64(count)/float64(maxCount), h})
 	}
 	for _, m := range []struct {
 		key                      string
@@ -209,6 +224,7 @@ func (v *reportView) buildDay(r *analysis.ReportData) {
 		}
 		v.Steps = append(v.Steps, dayStep{word("day.labels." + m.key), strconv.Itoa(m.count), word("day."+m.key+"."+bucket, m.key, m.count), m.begin, m.end})
 	}
+	v.PeakScene = hourScene(peak)
 	period := "late"
 	switch {
 	case peak <= 9:
@@ -284,6 +300,23 @@ func (v *reportView) buildPlaces(r *analysis.ReportData) {
 	}
 }
 
+func reportDates(start, end time.Time) string {
+	return start.Format("2006.01.02") + " — " + end.Format("2006.01.02")
+}
+
+func hourScene(hour int) string {
+	switch {
+	case hour >= 5 && hour < 10:
+		return "morning"
+	case hour >= 10 && hour < 15:
+		return "noon"
+	case hour >= 15 && hour < 19:
+		return "dusk"
+	default:
+		return "night"
+	}
+}
+
 func (v *reportView) buildMoments(r *analysis.ReportData) {
 	size := "small"
 	if r.MaxMealAmount >= 50 {
@@ -293,10 +326,10 @@ func (v *reportView) buildMoments(r *analysis.ReportData) {
 	if r.Earliest.Hour() < 7 {
 		early = "before_7"
 	}
-	add := func(key, art string, t time.Time, name string, amount float64, line string) {
-		v.Moments = append(v.Moments, moment{art, word("moments." + key + ".label"), t.Format("1月2日"), t.Format("15:04"), name, money(amount), line})
+	add := func(key string, t time.Time, name string, amount float64, line string) {
+		v.Moments = append(v.Moments, moment{hourScene(t.Hour()), word("moments." + key + ".label"), t.Format("1月2日"), t.Format("15:04"), name, money(amount), line})
 	}
-	add("first", "calendar", r.First, r.FirstMealLocation, r.FirstMealAmount, word("moments.first.line", "date", r.First.Format("1月2日"), "place", r.FirstMealLocation, "amount", money(r.FirstMealAmount)))
-	add("max", "stack", r.Highest, r.MaxMealLocation, r.MaxMealAmount, word("moments.max."+size, "amount", money(r.MaxMealAmount)))
-	add("earliest", "alarm", r.Earliest, r.EarliestMealLocation, r.EarliestMealAmount, word("moments.earliest."+early, "time", r.Earliest.Format("15:04")))
+	add("first", r.First, r.FirstMealLocation, r.FirstMealAmount, word("moments.first.line", "date", r.First.Format("1月2日"), "place", r.FirstMealLocation, "amount", money(r.FirstMealAmount)))
+	add("max", r.Highest, r.MaxMealLocation, r.MaxMealAmount, word("moments.max."+size, "amount", money(r.MaxMealAmount)))
+	add("earliest", r.Earliest, r.EarliestMealLocation, r.EarliestMealAmount, word("moments.earliest."+early, "time", r.Earliest.Format("15:04")))
 }

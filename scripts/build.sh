@@ -15,6 +15,7 @@ fi
 : "${CLIENT_SECRET:?credentials.local 缺少 CLIENT_SECRET}"
 # Go's linker flag parser supports quoted values, but not embedded single quotes.
 case "$CLIENT_ID$CLIENT_SECRET" in *\'*|*$'\n'*|*$'\r'*) echo '凭据包含不支持的引号或换行。' >&2; exit 1;; esac
+python3 scripts/subset-fonts.py
 mkdir -p build
 flags="-s -w -X 'SJTU-Annual-Eat/getdata.clientID=$CLIENT_ID' -X 'SJTU-Annual-Eat/getdata.clientSecret=$CLIENT_SECRET'"
 for target in darwin/arm64 darwin/amd64 windows/amd64 linux/amd64; do

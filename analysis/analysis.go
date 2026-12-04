@@ -33,6 +33,7 @@ type ReportData struct {
 	Count                    int
 	MerchantCount            map[string]int
 	First, Highest, Earliest time.Time
+	Last                     time.Time
 	Year                     int
 	TotalAmount              float64
 	FirstMealLocation        string
@@ -260,7 +261,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 	reportJSON, _ := json.Marshal(chart)
 
 	return &ReportData{
-		Year: year, Count: len(records), MerchantCount: merchantCount, First: firstTime, Highest: maxTime, Earliest: earliestTime,
+		Year: year, Count: len(records), MerchantCount: merchantCount, First: firstTime, Last: time.Unix(records[len(records)-1].PayTime, 0).In(cstZone), Highest: maxTime, Earliest: earliestTime,
 		TotalAmount:          totalAmount,
 		FirstMealLocation:    first.Merchant,
 		FirstMealTime:        firstFormatted,

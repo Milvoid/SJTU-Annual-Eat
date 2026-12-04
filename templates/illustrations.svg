@@ -1,88 +1,11 @@
-{{define "definitions"}}<svg class="symbol-defs" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="blue-indigo" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="52" y2="56"><stop style="stop-color:var(--system-blue)"/><stop offset="1" style="stop-color:var(--system-indigo)"/></linearGradient>
-  <linearGradient id="indigo-blue" href="#blue-indigo"><stop style="stop-color:var(--system-indigo)"/><stop offset="1" style="stop-color:var(--system-blue)"/></linearGradient>
-  <linearGradient id="green-cyan" href="#blue-indigo"><stop style="stop-color:var(--system-green)"/><stop offset="1" style="stop-color:var(--system-cyan)"/></linearGradient>
-  <linearGradient id="orange-pink" href="#blue-indigo"><stop style="stop-color:var(--system-orange)"/><stop offset="1" style="stop-color:var(--system-pink)"/></linearGradient>
-  <linearGradient id="pink-purple" href="#blue-indigo"><stop style="stop-color:var(--system-pink)"/><stop offset="1" style="stop-color:var(--system-purple)"/></linearGradient>
-</defs></svg>{{end}}
-
-{{define "bowl-body"}}
-  <path class="tint" d="M9 28H55A23 19 0 0 1 9 28Z"/>
-  <path pathLength="1" d="M9 28H55A23 19 0 0 1 9 28Z"/>
-  <path pathLength="1" d="M25 49H39"/>
-{{end}}
-{{define "plate"}}<svg class="art plate" viewBox="0 0 64 64" aria-hidden="true">
-  {{template "bowl-body"}}
-  <g class="steam"><path pathLength="1" d="M23 21C27 15 19 15 23 9"/><path pathLength="1" d="M32 19C36 13 28 13 32 7"/><path pathLength="1" d="M41 21C45 15 37 15 41 9"/></g>
-  <g transform="rotate(-5 32 56)"><path pathLength="1" d="M10 55H54"/><path pathLength="1" d="M10 60H54"/></g>
-</svg>{{end}}
-{{define "filling"}}<svg class="art filling" viewBox="0 0 64 64" aria-hidden="true">
-  <defs><clipPath id="bowl-interior"><path d="M9 25H55A23 23 0 0 1 9 25Z"/></clipPath></defs>
-  <g clip-path="url(#bowl-interior)"><rect class="tint" x="9" y="25" width="46" height="23"/>
-    <g class="liquid"><rect class="solid" x="9" y="25" width="46" height="23"/><path class="glint" d="M22 45L35 27"/></g>
-  </g>
-  <path pathLength="1" d="M9 25H55A23 23 0 0 1 9 25Z"/><path pathLength="1" d="M24 51H40"/>
-</svg>{{end}}
-{{define "keys"}}<svg class="art keys" viewBox="0 0 70 64" aria-hidden="true">
-  <g><rect class="key-shell" x="3" y="18" width="28" height="28" rx="6" pathLength="1"/><text class="key-label modifier" x="17" y="35.5"></text></g>
-  <g class="key"><rect class="key-shell" x="39" y="18" width="28" height="28" rx="6" pathLength="1"/><rect class="key-flash" x="39" y="18" width="28" height="28" rx="6"/><text class="key-label letter" x="53" y="35.5"></text></g>
-</svg>{{end}}
-
-{{define "calendar-shell"}}
-  <rect class="tint" x="11" y="13" width="42" height="12" rx="4"/>
-  <rect x="11" y="13" width="42" height="42" rx="8" pathLength="1"/>
-  <path pathLength="1" d="M12 25H52M22 9V17M42 9V17"/>
-{{end}}
-{{define "grid-symbol"}}{{template "calendar-shell"}}
-  <g class="solid"><circle cx="21" cy="34" r="2"/><circle cx="32" cy="34" r="2"/><circle cx="43" cy="34" r="2"/><circle cx="21" cy="44" r="2"/><circle cx="32" cy="44" r="2"/><circle cx="43" cy="44" r="2"/></g>
-{{end}}
-{{define "book"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "grid-symbol"}}</svg>{{end}}
-{{define "calendar"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">{{template "calendar-shell"}}<path pathLength="1" d="M27 36L33 32V47"/></svg>{{end}}
-
-{{define "map"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="pin-base" d="M39 39C35 33 25 24 25 17A14 14 0 0 1 53 17C53 24 43 34 39 39Z"/>
-  <path pathLength="1" d="M39 39C35 33 25 24 25 17A14 14 0 0 1 53 17C53 24 43 34 39 39Z"/>
-  <circle cx="39" cy="17" r="4.5" pathLength="1"/>
-  <path class="soft" pathLength="1" d="M39 43H33A6 6 0 0 0 33 55H40A3 3 0 0 1 40 61H13"/>
-  <circle class="solid" cx="13" cy="61" r="2.5"/>
-</svg>{{end}}
-{{define "stack"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="tint" d="M8 15H49A20.5 16 0 0 1 8 15Z"/>
-  <path pathLength="1" d="M8 15H49A20.5 16 0 0 1 8 15Z"/>
-  <path pathLength="1" d="M15 33H56A20.5 16 0 0 1 15 33Z"/><path pathLength="1" d="M29 52H42"/>
-</svg>{{end}}
-{{define "alarm"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <circle class="tint" cx="32" cy="33" r="17"/>
-  <circle cx="32" cy="33" r="19" pathLength="1"/>
-  <path pathLength="1" d="M32 21V33L40 38M12 16A11 11 0 0 1 23 8M41 8A11 11 0 0 1 52 16M20 49L16 55M44 49L48 55"/>
-</svg>{{end}}
-
-{{define "campus-card"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <rect class="tint" x="6" y="15" width="52" height="34" rx="7"/>
-  <rect x="6" y="15" width="52" height="34" rx="7"/>
-  <rect x="14" y="23" width="10" height="9" rx="2"/>
-  <path d="M14 40H28M35 40H41M43 23Q50 28 43 33M47 19Q59 28 47 37"/>
-</svg>{{end}}
-{{define "bars"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="tint" d="M10 49V33H19V49ZM27 49V23H36V49ZM44 49V12H53V49Z"/>
-  <path d="M10 49V33H19V49ZM27 49V23H36V49ZM44 49V12H53V49ZM6 55H58"/>
-</svg>{{end}}
-{{define "sunrise"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="tint" d="M17 40A15 15 0 0 1 47 40Z"/>
-  <path d="M17 40A15 15 0 0 1 47 40M7 40H57M16 48H48M32 12V18M11 22L16 27M53 22L48 27"/>
-</svg>{{end}}
-{{define "sun"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <circle class="tint" cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="12"/>
-  <path d="M32 6V13M32 51V58M6 32H13M51 32H58M13 13L18 18M46 46L51 51M13 51L18 46M46 18L51 13"/>
-</svg>{{end}}
-{{define "moon"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="tint" d="M43 10A23 23 0 1 0 54 42A24 24 0 0 1 43 10Z"/>
-  <path d="M43 10A23 23 0 1 0 54 42A24 24 0 0 1 43 10Z"/>
-</svg>{{end}}
-{{define "repeat"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M10 31V28A10 10 0 0 1 20 18H51M42 10L51 18L42 26M54 33V36A10 10 0 0 1 44 46H13M22 38L13 46L22 54"/>
-</svg>{{end}}
-{{define "store"}}<svg class="art" viewBox="0 0 64 64" aria-hidden="true">
-  <path class="tint" d="M10 28L16 14H48L54 28Z"/>
-  <path d="M10 28L16 14H48L54 28M10 28Q15 39 21 28Q26 39 32 28Q38 39 43 28Q49 39 54 28M14 34V52H50V34M26 52V39H37V52"/>
-</svg>{{end}}
+{{define "outline"}}<path pathLength="1" d="M7 35C8.5 46 17 53 32 53S55.5 46 57 35Z"/><path pathLength="1" d="M24 56H40"/>{{end}}
+{{define "plate"}}<svg class="bowl" viewBox="0 0 64 64" aria-hidden="true">
+ <g class="steam"><path pathLength="1" d="M21 27C25 20 16 18 22 10"/><path pathLength="1" d="M32 25C38 17 27 14 33 5"/><path pathLength="1" d="M43 27C49 20 39 18 45 10"/></g>
+ {{template "outline"}}</svg>{{end}}
+{{define "filling"}}<svg class="bowl filling" viewBox="0 0 64 64" aria-hidden="true">
+ <defs><clipPath id="bowl-inside"><path d="M7 35C8.5 46 17 53 32 53S55.5 46 57 35Z"/></clipPath></defs>
+ <g clip-path="url(#bowl-inside)"><rect class="liquid" x="5" y="33" width="54" height="21"/></g>
+ {{template "outline"}}</svg>{{end}}
+{{define "keys"}}<svg class="keys" viewBox="0 0 120 64" aria-hidden="true">
+ <g><rect x="4" y="12" width="49" height="43" rx="7"/><text class="modifier" x="28.5" y="34"></text></g>
+ <g class="key"><rect x="67" y="12" width="49" height="43" rx="7"/><rect class="key-flash" x="67" y="12" width="49" height="43" rx="7"/><text class="letter" x="91.5" y="34"></text></g></svg>{{end}}

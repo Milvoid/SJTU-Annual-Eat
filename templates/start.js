@@ -1,7 +1,6 @@
 const get = (id) => document.getElementById(id);
-const shell = document.querySelector(".shell"),
-  card = document.querySelector(".start-card"),
-  surface = document.querySelector(".surface");
+const shell = document.querySelector(".shell");
+const content = document.querySelector(".content");
 const windows = /Windows/i.test(navigator.platform + " " + navigator.userAgent);
 if (windows) document.documentElement.classList.add("windows");
 const pasteHint = windows ? "paste_hint_win" : "paste_hint_mac";
@@ -13,38 +12,29 @@ if (chord) {
   modifier.classList.toggle("key-ctrl", windows);
   document.querySelector(".keys .letter").textContent = chord[2];
 }
-let pasteWave;
+
 let state = "welcome",
   busy = false,
   lastFocus = 0;
 const message = (key) => copy[key] ?? copy.error_network;
+let resizing;
 function layout(change) {
-  const before = card.getBoundingClientRect();
+  const before = shell.getBoundingClientRect();
+  resizing?.cancel();
   change();
-  const after = card.getBoundingClientRect();
-  animateNode(
-    document.querySelector(".artboard"),
-    [
-      { transform: "translateY(" + (before.top - after.top) + "px)" },
-      { transform: "none" },
-    ],
-    { duration: 400, easing },
-  );
-  animateNode(
-    surface,
-    [
-      {
-        transform:
-          "translateY(" +
-          (before.top - after.top) +
-          "px) scaleY(" +
-          before.height / after.height +
-          ")",
-      },
-      { transform: "none" },
-    ],
-    { duration: 400, easing },
-  );
+  const after = shell.getBoundingClientRect();
+  if (before.height === after.height) return;
+  const frames =
+    typeof CSS.registerProperty === "function"
+      ? [
+          { "--panel-height": before.height + "px" },
+          { "--panel-height": after.height + "px" },
+        ]
+      : [
+          { transform: "translateY(" + (before.top - after.top) + "px)" },
+          { transform: "none" },
+        ];
+  resizing = animateNode(shell, frames, { duration: 400 });
 }
 function show(next, key) {
   if (next === state && get("message").textContent === message(key)) return;
@@ -91,7 +81,7 @@ function show(next, key) {
   });
   if (old !== next) {
     appear(document.querySelector(".content"));
-    draw(document.querySelector("[data-art]:not([hidden]) svg"));
+    drawBowl(document.querySelector("[data-art]:not([hidden]) .bowl"));
   }
 }
 function toggle(button, id) {
@@ -119,7 +109,7 @@ function fail(key, status) {
   if (key === "paste_error") {
     show("paste", key);
     animateNode(
-      card,
+      content,
       [0, -6, 6, -3, 0].map((x) => ({ transform: "translateX(" + x + "px)" })),
       { duration: 300 },
     );
@@ -186,7 +176,7 @@ function nudge() {
   animateNode(
     document.querySelector(".key-flash"),
     [{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0 }],
-    { duration: 340, easing: smallSpring },
+    { duration: 340, easing: easing },
   );
   document
     .querySelectorAll(".keys .key")
@@ -198,7 +188,7 @@ function nudge() {
           { transform: "translateY(2px)" },
           { transform: "translateY(0)" },
         ],
-        { duration: 340, easing: smallSpring },
+        { duration: 340, easing: easing },
       ),
     );
 }
@@ -222,17 +212,6 @@ async function generate(kind, body) {
     function consume(line) {
       if (!line.trim()) return;
       const event = JSON.parse(line);
-      if (event.progress === "progress_auth" && state === "paste") {
-        pasteWave = animateNode(
-          document.querySelector(".wave-window i"),
-          [
-            { transform: "scale(.04)", opacity: 0 },
-            { opacity: 1, offset: 0.22 },
-            { transform: "scale(1.18)", opacity: 0 },
-          ],
-          { duration: 800, easing: "ease-out" },
-        );
-      }
       if (event.progress) {
         get("address").value = "";
         show("progress", event.progress);
@@ -255,27 +234,16 @@ async function generate(kind, body) {
     }
     consume(buffer);
     if (ready) {
-      if (pasteWave) await pasteWave.finished.catch(() => {});
-      const glow = getComputedStyle(card, "::before").opacity;
-      card.style.setProperty("--exit-glow", glow);
-      shell.classList.add("finishing");
-      const frames = [
-        { opacity: 1, transform: "scale(1)" },
-        { opacity: 0, transform: "scale(1.025)" },
-      ];
-      const options = { duration: 210, easing, fill: "forwards" };
-      for (const el of document.querySelectorAll(
-        ".content > :not(h1),.artboard",
-      ))
-        animateNode(el, frames, options);
-      const transition = animateNode(surface, frames, options);
-      if (transition) await transition.finished.catch(() => {});
-      sessionStorage.setItem(
-        "annual-title-rect",
-        JSON.stringify(
-          document.querySelector("h1").getBoundingClientRect().toJSON(),
-        ),
+      const exits = [
+        ...document.querySelectorAll(".content > :not(h1),.artboard"),
+      ].map((el) =>
+        animateNode(el, [{ opacity: 1 }, { opacity: 0 }], {
+          duration: 210,
+          fill: "forwards",
+        }),
       );
+      await Promise.allSettled(exits.filter(Boolean).map((a) => a.finished));
+      sessionStorage.setItem("annual-title-arrival", "1");
       location.assign("/report");
     } else if (!failed) fail("error_network", resp.status);
   } catch {
@@ -309,5 +277,5 @@ get("file").onchange = (e) => {
   if (file) generate("import", file);
   e.target.value = "";
 };
-draw(document.querySelector(".plate"));
+drawBowl(document.querySelector(".bowl"));
 keepAlive();

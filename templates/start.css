@@ -1,220 +1,150 @@
+@property --panel-height {
+  syntax: "<length> | auto";
+  inherits: false;
+  initial-value: auto;
+}
 .start {
-  overflow: clip;
-  min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: 32px 16px;
+  min-height: 100svh;
+  padding: 44px 12px;
 }
 .shell {
+  height: var(--panel-height, auto);
   width: min(520px, 100%);
-}
-.artboard {
-  height: 210px;
-  display: grid;
-  place-items: end center;
-  margin-bottom: 36px;
-}
-.artboard .art {
-  height: 200px;
-  width: 254px;
-}
-.start-card {
-  position: relative;
-  isolation: isolate;
   text-align: center;
 }
-.surface {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-
-  transform-origin: center top;
+.artboard {
+  height: 118px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 32px;
 }
-.content {
-  padding: 35px 32px 25px;
+.artboard svg {
+  margin: auto;
 }
 .content h1 {
-  font-size: 36px;
   view-transition-name: report-title;
+  font-size: clamp(32px, 4vw, 46px);
 }
-.content #message {
-  margin: 14px 0 24px;
-  min-height: 1.55em;
-}
-.utilities,
-.dates {
-  display: flex;
-  gap: 14px;
-  justify-content: center;
-  align-items: center;
+#message {
+  margin: 20px auto 28px;
+  max-width: 27em;
 }
 .utilities {
-  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 20px 0 0;
 }
 .utilities button,
 .quiet {
-  background: none;
   border: 0;
+  padding: 4px;
+  color: var(--night-muted);
+  font-weight: 400;
   font-size: 14px;
-  color: var(--secondary-text);
-  padding: 6px 10px;
 }
 .disclosure {
-  margin-top: 16px;
-  border-top: 1px solid var(--divider);
-  padding-top: 16px;
+  margin: 18px auto 0;
+  border-top: 1px solid var(--rule);
+  padding: 15px 0;
 }
 .disclosure p,
-.dates label,
-details {
+.dates,
+.start details {
   font-size: 14px;
-  color: var(--secondary-text);
-}
-input:not([type="file"]) {
-  display: block;
-  border: 1px solid var(--divider);
-  border-radius: 9px;
-  background: var(--secondary-surface);
-  padding: 9px;
-  font-size: 15px;
-  width: 100%;
-  min-width: 0;
+  color: var(--night-muted);
 }
 .dates {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
   margin-top: 12px;
 }
 .dates label {
-  text-align: start;
-  flex: 1;
+  text-align: left;
 }
-.dates input {
-  margin-top: 4px;
+input:not([type="file"]) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: var(--night-base);
+  color-scheme: dark;
+}
+.dates input,
+#address {
+  display: block;
+  width: 100%;
 }
 .disclosure .button,
-#manual-form button {
-  margin-top: 12px;
-}
-#import label {
-  position: relative;
-  cursor: pointer;
-}
-#import label:focus-within {
-  outline: 2px solid var(--system-blue);
-}
-.start-card details {
+.disclosure button,
+.start details {
   margin-top: 14px;
 }
-.start-card summary {
+#import label,
+.start summary {
   cursor: pointer;
 }
-.start-card output {
-  font-variant-numeric: tabular-nums;
+.keys {
+  display: block;
+  width: 138px;
+  fill: var(--night-base);
+  stroke: var(--night-muted);
+  stroke-width: 1;
 }
-.art .key {
-  transform-box: fill-box;
-  transform-origin: center;
+.keys text {
+  stroke: none;
+  fill: var(--night-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font: 500 19px var(--body);
 }
-@media (max-width: 680px) {
-  .content {
-    padding: 28px 18px 22px;
-  }
-  .content h1 {
-    font-size: 29px;
-  }
-  .artboard .art {
-    width: 220px;
-    height: 176px;
-  }
-  .artboard {
-    height: 180px;
-  }
+.keys .key-ctrl {
+  font-size: 14px;
 }
-
-.start-card::before {
-  content: "";
-  position: absolute;
-  inset: -16% -9%;
-  z-index: -2;
-  pointer-events: none;
-  background: radial-gradient(ellipse, var(--system-blue) 42%, transparent 73%);
+.keys .key-flash {
+  fill: var(--night-accent);
   opacity: 0;
-  transition: opacity 0.3s;
 }
-.shell[data-state="progress"] .start-card::before {
-  animation: breathe 2.4s ease-in-out infinite alternate;
+.liquid {
+  fill: var(--night-accent);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: fill-bowl 3s var(--ease) infinite;
 }
-@keyframes breathe {
+body:has(.shell[data-state="progress"]) .lights {
+  animation: breathing 4s var(--ease) infinite;
+}
+@keyframes fill-bowl {
+  from {
+    transform: scaleY(0.06);
+  }
+  84%,
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes breathing {
   0%,
   100% {
-    opacity: 0.08;
-  }
-  50% {
-    opacity: 0.16;
-  }
-}
-.shell[data-state="progress"].finishing .start-card::before {
-  animation: fade-glow 210ms ease-out forwards;
-}
-@keyframes fade-glow {
-  from {
-    opacity: var(--exit-glow);
-  }
-  to {
-    opacity: 0;
-  }
-}
-.filling .liquid {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: fill-level 2.4s ease-in-out infinite;
-}
-@keyframes fill-level {
-  0% {
-    transform: scaleY(0.12);
-    opacity: 0.8;
-  }
-  78% {
-    transform: scaleY(1);
     opacity: 1;
   }
-  100% {
-    transform: scaleY(1);
-    opacity: 0;
+  50% {
+    opacity: 0.9;
   }
 }
-.filling .glint {
-  stroke: var(--white);
-  opacity: 0.7;
-  animation: sweep 3s ease-in-out infinite;
-}
-@keyframes sweep {
-  from {
-    transform: translateX(-40px);
+@media (max-width: 680px) {
+  .artboard {
+    height: 95px;
+    margin-bottom: 24px;
   }
-  to {
-    transform: translateX(48px);
+  .artboard .bowl {
+    width: 94px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shell[data-state="progress"] .start-card::before {
-    opacity: 0.12;
+  #message {
+    max-width: 21em;
   }
-  .filling .glint {
-    opacity: 0;
-  }
-}
-.wave-window {
-  border-radius: var(--round);
-  z-index: 2;
-}
-.wave-window i {
-  position: absolute;
-  inset: -42%;
-  opacity: 0;
-  background: radial-gradient(
-    ellipse closest-side,
-    transparent 69%,
-    color-mix(in srgb, var(--system-blue) 25%, transparent) 76%,
-    transparent 86%
-  );
 }
