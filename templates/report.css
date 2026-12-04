@@ -303,6 +303,12 @@
   display: block;
   width: 100%;
 }
+.ring-track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.1;
+  stroke-width: 10;
+}
 .arc {
   fill: none;
   stroke: var(--accent);
@@ -572,6 +578,7 @@
   max-width: 73%;
 }
 .price {
+  justify-content: flex-end;
   margin-top: 4px;
 }
 .price .amount {
@@ -626,6 +633,15 @@
 }
 .annual .receipt-row {
   padding: 6px 0;
+}
+.annual .receipt-row > .meal-values {
+  flex-shrink: 1;
+  white-space: normal;
+  text-align: right;
+}
+.meal-count {
+  display: inline-block;
+  white-space: nowrap;
 }
 .annual .amount {
   font-size: 17px;
@@ -837,7 +853,7 @@ footer p a {
   }
   .poster-layout {
     display: block;
-    width: min(420px, calc(100% - 36px));
+    width: min(420px, calc(100% - 48px));
   }
   #summary-title {
     position: absolute;

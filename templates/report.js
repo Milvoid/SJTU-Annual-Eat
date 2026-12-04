@@ -16,6 +16,7 @@ function scene(name, x1, y1, x2, y2) {
   return {
     night,
     position: [x1, y1, x2, y2],
+    spread: 1,
     intensity: night ? [24, 12] : [76, 65],
     noise: night ? 0.06 : 0.04,
     colors: [
@@ -41,13 +42,19 @@ const dayScenes = [
   light.dusk,
   light[document.getElementById("day").dataset.peak],
 ];
+const desktopPoster = scene("night", 66, 45, 66, 45);
+const phonePoster = {
+  ...scene("night", 50, 31, 50, 36),
+  intensity: [46, 24],
+  spread: 1.95,
+};
 const chaptersLight = [
   light.night,
   light.noon,
   light.morning,
   light.shade,
   light.dusk,
-  scene("night", 66, 45, 66, 45),
+  desktopPoster,
 ];
 const blend = (a, b, t) => a + (b - a) * t;
 const clamp = (n) => Math.max(0, Math.min(1, n));
@@ -83,6 +90,8 @@ function paint(from, to, t) {
       "--intensity" + (i + 1),
       blend(from.intensity[i], to.intensity[i], t) + "%",
     );
+  // Spread the phone lamp past the paper edges as the poster enters view.
+  style.setProperty("--lamp-spread", blend(from.spread, to.spread, t));
   style.setProperty("--noise", blend(from.noise, to.noise, t));
 }
 let tops,
@@ -93,6 +102,7 @@ let tops,
   frame = 0;
 function measure() {
   const phone = matchMedia("(max-width:680px)").matches;
+  chaptersLight[chaptersLight.length - 1] = phone ? phonePoster : desktopPoster;
   positions = steps.map((step) => {
     const box = step.firstElementChild.getBoundingClientRect();
     return (
@@ -127,7 +137,8 @@ function paintRing(i, j, t) {
       if (hour >= a && hour < b) active += weights[k];
     });
     const heat = Number(arc.dataset.heat);
-    arc.style.opacity = blend(heat * 0.35, heat + (1 - heat) * 0.35, active);
+    arc.style.opacity = blend(heat, 1, active);
+    arc.style.strokeWidth = blend(10, 14, active);
   });
 }
 function update() {

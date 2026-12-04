@@ -28,10 +28,13 @@ var pages = template.Must(template.New("pages").Funcs(template.FuncMap{
 	"inc":         func(i int) int { return i + 1 },
 	"word":        word,
 	"titleParts":  strings.Fields,
-	"largeMoney":  func(value string) bool { n, err := strconv.ParseFloat(value, 64); return err == nil && n > 10000 },
-	"css":         func(name string) template.CSS { return template.CSS(asset(name + ".css")) },
-	"js":          func(name string) template.JS { return template.JS(asset(name + ".js")) },
-	"art":         illustration,
+	"largeMoney": func(value string) bool {
+		n, err := strconv.ParseFloat(strings.TrimPrefix(value, "¥"), 64)
+		return err == nil && n > 10000
+	},
+	"css": func(name string) template.CSS { return template.CSS(asset(name + ".css")) },
+	"js":  func(name string) template.JS { return template.JS(asset(name + ".js")) },
+	"art": illustration,
 }).ParseFS(assets, "templates/*.html"))
 
 func asset(name string) string {
@@ -178,9 +181,9 @@ func reportForSession(raw []byte, year int, origin, dates string) ([]byte, error
 	}
 	v.DateRange = dates
 	v.SummaryRows = []receiptRow{
-		{word("summary.labels.max"), money(r.MaxMealAmount)},
+		{word("summary.labels.max"), "¥" + money(r.MaxMealAmount)},
 		{word("summary.labels.earliest"), r.Earliest.Format("15:04")},
-		{word("summary.labels.peak_month"), strconv.Itoa(r.PeakMonth)},
+		{word("summary.labels.peak_month"), strconv.Itoa(r.PeakMonth) + " 月"},
 		{word("summary.labels.first"), r.First.Format("1月2日")},
 	}
 	var b bytes.Buffer
@@ -208,7 +211,7 @@ func (v *reportView) buildDay(r *analysis.ReportData) {
 		start, end := (float64(h)+1.0/15)*math.Pi/12-math.Pi/2, (float64(h)+14.0/15)*math.Pi/12-math.Pi/2
 		d := fmt.Sprintf("M %.3f %.3f A 198 198 0 0 1 %.3f %.3f", 210+198*math.Cos(start), 210+198*math.Sin(start), 210+198*math.Cos(end), 210+198*math.Sin(end))
 		count := r.TimeDistribution[strconv.Itoa(h)]
-		v.Hours = append(v.Hours, hourArc{d, 0.15 + 0.85*float64(count)/float64(maxCount), h})
+		v.Hours = append(v.Hours, hourArc{d, 0.30 + 0.35*float64(count)/float64(maxCount), h})
 	}
 	for _, m := range []struct {
 		key                      string

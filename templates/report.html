@@ -22,7 +22,7 @@
  <header><p class="eyebrow">{{word "day.eyebrow"}}</p><h2 id="day-title">{{word "day.title"}}</h2></header>
  {{if .DayNote}}<p class="few">{{.DayNote}}</p>{{end}}
  <div class="day-story"><div class="ring-sticky"><div class="ring">
- <svg viewBox="0 0 420 420" aria-hidden="true">{{range .Hours}}<path class="arc" data-hour="{{.Hour}}" data-heat="{{.Intensity}}" d="{{.D}}"/>{{end}}</svg>
+ <svg viewBox="0 0 420 420" aria-hidden="true"><circle class="ring-track" cx="210" cy="210" r="198"/>{{range .Hours}}<path class="arc" data-hour="{{.Hour}}" data-heat="{{.Intensity}}" d="{{.D}}"/>{{end}}</svg>
  <div class="ticks" aria-hidden="true"><i>0</i><i>6</i><i>12</i><i>18</i></div>
  {{range .Steps}}<div class="ring-value" aria-hidden="true"><b>{{.Value}}</b><small>{{.Label}}</small></div>{{end}}
  </div></div><div class="steps">{{range .Steps}}
@@ -48,17 +48,17 @@
  <div class="receipts">{{range .Moments}}<div class="slip"><article class="receipt moment">
  <div class="stamp"><time>{{.Date}}　{{.Time}}</time><i data-scene="{{.Scene}}"></i></div>
  <h3>{{.Label}}</h3><div class="receipt-row"><span>{{word "nav.place"}}</span><i></i><b class="merchant" title="{{.Name}}">{{.Name}}</b></div>
- <div class="receipt-row price"><i></i><b class="amount {{if largeMoney .Amount}}smaller{{end}}">¥{{.Amount}}</b></div>
+ <div class="receipt-row price"><b class="amount {{if largeMoney .Amount}}smaller{{end}}">¥{{.Amount}}</b></div>
  <p>{{.Line}}</p></article></div>{{end}}</div>
 </div></section>
 <section id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster"><div class="poster-layout">
  <h2 id="summary-title">{{range titleParts .SummaryTitle}}<span>{{.}}</span> {{end}}</h2>
  <div class="slip"><article class="receipt annual"><header><h3>{{.SummaryTitle}}</h3><time>{{.DateRange}}</time></header>
  <div class="receipt-row sum"><span>{{word "summary.labels.total"}}</span><i></i><b class="amount {{if .Large}}smaller{{end}}">¥{{.Total}}</b></div>
- <div class="receipt-row"><span>{{word "summary.labels.meals"}}</span><i></i><b>{{range $i,$s:=.Steps}}{{if lt $i 3}}{{if $i}} · {{end}}{{mealInitial $s.Label}} {{$s.Value}}{{end}}{{end}}</b></div>
+ <div class="receipt-row"><span>{{word "summary.labels.meals"}}</span><i></i><b class="meal-values">{{range $i,$s:=.Steps}}{{if lt $i 3}}{{if $i}} · {{end}}<span class="meal-count">{{mealInitial $s.Label}} <span class="amount">{{$s.Value}}</span> 次</span>{{end}}{{end}}</b></div>
  {{range .Cards}}<div class="receipt-row shop" data-metric="{{if and .Frequent .Spent}}merchant{{else if .Frequent}}frequent{{else}}spent{{end}}">
  <span>{{if .Frequent}}{{word "summary.labels.frequent"}}{{end}}{{if and .Spent .Frequent}} / {{end}}{{if .Spent}}{{word "summary.labels.spent"}}{{end}}</span><i></i>
- <b class="merchant" title="{{.Name}}">{{.Name}}</b><b>{{if .Frequent}}{{.Count}}{{end}}{{if and .Spent .Frequent}} · {{end}}{{if .Spent}}<span class="amount {{if largeMoney .Amount}}smaller{{end}}">¥{{.Amount}}</span>{{end}}</b></div>{{end}}
+ <b class="merchant" title="{{.Name}}">{{.Name}}</b><b>{{if .Frequent}}<span class="amount">{{.Count}}</span> 次{{end}}{{if and .Spent .Frequent}} · {{end}}{{if .Spent}}<span class="amount {{if largeMoney .Amount}}smaller{{end}}">¥{{.Amount}}</span>{{end}}</b></div>{{end}}
  {{range .SummaryRows}}<div class="receipt-row"><span>{{.Label}}</span><i></i><b class="amount {{if largeMoney .Value}}smaller{{end}}">{{.Value}}</b></div>{{end}}
  <div class="barcode" aria-hidden="true">{{range .Months}}<i style="--share:{{.Percent}}"></i>{{end}}</div>
  </article></div></div></div>

@@ -183,13 +183,13 @@ button:hover,
   width: 88vw;
   height: 88vw;
   background: var(--field1);
-  transform: translate(calc(var(--x1) - 44vw), calc(var(--y1) - 44vw));
+  transform: translate(calc(var(--x1) - 44vw), calc(var(--y1) - 44vw)) scale(var(--lamp-spread, 1));
 }
 .lights i + i {
   width: 110vw;
   height: 110vw;
   background: var(--field2);
-  transform: translate(calc(var(--x2) - 55vw), calc(var(--y2) - 55vw));
+  transform: translate(calc(var(--x2) - 55vw), calc(var(--y2) - 55vw)) scale(var(--lamp-spread, 1));
 }
 .grain {
   z-index: 4;
