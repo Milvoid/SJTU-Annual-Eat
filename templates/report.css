@@ -27,6 +27,27 @@
 .page header {
   margin-bottom: 36px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .lighting-cover .atmosphere::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: 0;
+    animation: warm-up 1.6s var(--ease);
+  }
+  .lighting-cover .lights {
+    animation: lamp-on 1.6s var(--ease);
+  }
+}
+@keyframes warm-up {
+  from { opacity: .06; }
+  to { opacity: 0; }
+}
+@keyframes lamp-on {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 #cover {
   display: grid;
   place-items: center;
@@ -550,7 +571,7 @@
   background: var(--dusk-accent);
 }
 [data-scene="night"] {
-  background: var(--night-accent);
+  background: var(--lamp-accent);
 }
 .moment h3 {
   margin: 23px 0 18px;
@@ -614,6 +635,9 @@
 }
 #summary-title span:first-child {
   font-size: 1.45em;
+}
+#summary .slip {
+  filter: drop-shadow(0 14px 32px rgba(38, 34, 31, 0.19));
 }
 .annual {
   padding: 32px clamp(20px, 2.6vw, 42px) 34px;
@@ -767,12 +791,12 @@ footer p a {
     position: absolute;
     inset: 0;
     z-index: -1;
+    --inner-size: calc(88vw * var(--lamp-spread));
+    --outer-size: calc(110vw * var(--lamp-spread));
     background:
-      var(--field1) calc(var(--x1) - 44vw) calc(var(--y1) - 44vw) / 88vw 88vw
-        fixed no-repeat,
-      var(--field2) calc(var(--x2) - 55vw) calc(var(--y2) - 55vw) / 110vw 110vw
-        fixed no-repeat,
-      var(--ground);
+      var(--field1) calc(var(--x1) - var(--inner-size) / 2) calc(var(--y1) - var(--inner-size) / 2) / var(--inner-size) var(--inner-size) fixed no-repeat,
+      var(--field2) calc(var(--x2) - var(--outer-size) / 2) calc(var(--y2) - var(--outer-size) / 2) / var(--outer-size) var(--outer-size) fixed no-repeat,
+      var(--vignette) center / 100vw 100vh fixed no-repeat, var(--ground);
     mask-image: linear-gradient(black 90%, transparent);
   }
   .ring {

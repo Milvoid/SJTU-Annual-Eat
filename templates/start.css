@@ -41,7 +41,7 @@
 .quiet {
   border: 0;
   padding: 4px;
-  color: var(--night-muted);
+  color: var(--muted);
   font-weight: 400;
   font-size: 14px;
 }
@@ -54,7 +54,7 @@
 .dates,
 .start details {
   font-size: 14px;
-  color: var(--night-muted);
+  color: var(--muted);
 }
 .dates {
   display: flex;
@@ -70,8 +70,7 @@ input:not([type="file"]) {
   max-width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--rule);
-  background: var(--night-base);
-  color-scheme: dark;
+  background: var(--paper);
 }
 .dates input,
 #address {
@@ -90,13 +89,13 @@ input:not([type="file"]) {
 .keys {
   display: block;
   width: 138px;
-  fill: var(--night-base);
-  stroke: var(--night-muted);
+  fill: var(--paper);
+  stroke: var(--muted);
   stroke-width: 1;
 }
 .keys text {
   stroke: none;
-  fill: var(--night-ink);
+  fill: var(--ink);
   text-anchor: middle;
   dominant-baseline: central;
   font: 500 19px var(--body);
@@ -105,11 +104,11 @@ input:not([type="file"]) {
   font-size: 14px;
 }
 .keys .key-flash {
-  fill: var(--night-accent);
+  fill: var(--amber);
   opacity: 0;
 }
 .liquid {
-  fill: var(--night-accent);
+  fill: var(--amber);
   stroke: none;
   transform-box: fill-box;
   transform-origin: bottom;

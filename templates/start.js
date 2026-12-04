@@ -175,7 +175,7 @@ function nudge() {
   lastFocus = performance.now();
   animateNode(
     document.querySelector(".key-flash"),
-    [{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0 }],
+    [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }],
     { duration: 340, easing: easing },
   );
   document

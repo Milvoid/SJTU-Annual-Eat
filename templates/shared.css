@@ -15,28 +15,31 @@
   --shade-one: #cfe2c2;
   --shade-two: #e2edcf;
   --shade-accent: #4f8a4b;
-  --night-base: #15161d;
-  --night-one: #ffb547;
-  --night-two: #ff9e5e;
-  --night-accent: #ffb547;
+  --lamp-base: #fbf4ec;
+  --lamp-edge: #f3e5d5;
+  --lamp-one: #ffd49a;
+  --lamp-two: #ffe5c4;
+  --lamp-accent: #e0891b;
+  --amber: #ffb547;
   --day-ink: #26221f;
   --day-muted: #6f665e;
-  --night-ink: #f5eee3;
-  --night-muted: #b9ae9f;
   --paper: #fffdf8;
-  --ground: var(--night-base);
-  --ink: var(--night-ink);
-  --muted: var(--night-muted);
-  --one: var(--night-one);
-  --two: var(--night-two);
-  --accent: var(--night-accent);
+  --ground: var(--lamp-base);
+  --edge: var(--lamp-edge);
+  --ink: var(--day-ink);
+  --muted: var(--day-muted);
+  --one: var(--lamp-one);
+  --two: var(--lamp-two);
+  --accent: var(--lamp-accent);
   --x1: 50vw;
-  --y1: 31vh;
+  --y1: 25vh;
   --x2: 50vw;
-  --y2: 31vh;
-  --intensity1: 24%;
-  --intensity2: 12%;
-  --noise: 0.06;
+  --y2: 25vh;
+  --lamp-weight: 1;
+  --lamp-spread: .8;
+  --intensity1: 100%;
+  --intensity2: 100%;
+  --vignette: radial-gradient(ellipse closest-side, transparent 25%, var(--edge));
   --field1: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--one) var(--intensity1), transparent),
@@ -44,7 +47,8 @@
   );
   --field2: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--two) var(--intensity2), transparent),
+    color-mix(in srgb, var(--two) calc(var(--intensity2) * (1 - var(--lamp-weight))), transparent),
+    color-mix(in srgb, var(--two) var(--intensity2), transparent) calc(40% * var(--lamp-weight)),
     transparent
   );
   --rule: color-mix(in srgb, var(--ink) 12%, transparent);
@@ -55,6 +59,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   font: 400 18px/1.75 var(--body);
+  color-scheme: light;
   color: var(--ink);
   background: var(--ground);
 }
@@ -139,12 +144,12 @@ button:hover,
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .primary {
-  background: var(--night-accent);
+  background: var(--amber);
   border-color: transparent;
-  color: var(--night-base);
+  color: var(--ink);
 }
 .primary:hover {
-  background: color-mix(in srgb, var(--night-accent) 89%, var(--night-base));
+  background: color-mix(in srgb, var(--amber) 89%, var(--ink));
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -170,7 +175,7 @@ button:hover,
 .atmosphere {
   z-index: -1;
   overflow: clip;
-  background: var(--ground);
+  background: var(--vignette), var(--ground);
 }
 .lights {
   position: absolute;
@@ -195,12 +200,12 @@ button:hover,
   z-index: 4;
   mix-blend-mode: soft-light;
   background-size: 256px 256px;
-  opacity: var(--noise);
+  opacity: 0.04;
 }
 .bowl {
   display: block;
   width: 116px;
-  stroke: var(--night-accent);
+  stroke: var(--lamp-accent);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;

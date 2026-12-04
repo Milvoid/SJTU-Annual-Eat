@@ -12,25 +12,23 @@ const rgb = (name) => {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 };
 function scene(name, x1, y1, x2, y2) {
-  const night = name === "night";
+  const lamp = name === "lamp";
   return {
-    night,
+    lamp,
     position: [x1, y1, x2, y2],
-    spread: 1,
-    intensity: night ? [24, 12] : [76, 65],
-    noise: night ? 0.06 : 0.04,
+    spread: lamp ? 0.8 : 1,
+    intensity: lamp ? [100, 100] : [76, 65],
     colors: [
       rgb(name + "-base"),
       rgb(name + "-one"),
       rgb(name + "-two"),
       rgb(name + "-accent"),
-      rgb(night ? "night-ink" : "day-ink"),
-      rgb(night ? "night-muted" : "day-muted"),
+      rgb(lamp ? "lamp-edge" : name + "-base"),
     ],
   };
 }
 const light = {
-  night: scene("night", 50, 31, 50, 31),
+  night: scene("lamp", 50, 25, 50, 25),
   morning: scene("morning", 8, 72, 23, 44),
   noon: scene("noon", 57, 13, 85, 39),
   dusk: scene("dusk", 88, 52, 66, 78),
@@ -42,11 +40,10 @@ const dayScenes = [
   light.dusk,
   light[document.getElementById("day").dataset.peak],
 ];
-const desktopPoster = scene("night", 66, 45, 66, 45);
+const desktopPoster = scene("lamp", 50, 23, 50, 23);
 const phonePoster = {
-  ...scene("night", 50, 31, 50, 36),
-  intensity: [46, 24],
-  spread: 1.95,
+  ...scene("lamp", 50, 18, 50, 18),
+  spread: 1.4,
 };
 const chaptersLight = [
   light.night,
@@ -66,15 +63,9 @@ function paint(from, to, t) {
   lastFrom = from;
   lastTo = to;
   lastT = t;
-  // Change ink over a shorter, continuous part of the night/day handoff
-  // so the text spends fewer pixels at the same brightness as the field.
-  const inkPhase =
-    from.night === to.night
-      ? t
-      : smooth(clamp((t - (from.night ? 0.3 : 0.56)) / 0.14));
-  ["ground", "one", "two", "accent", "ink", "muted"].forEach((key, i) => {
+  ["ground", "one", "two", "accent", "edge"].forEach((key, i) => {
     const channels = from.colors[i].map((v, j) =>
-      Math.round(blend(v, to.colors[i][j], i >= 4 ? inkPhase : t)),
+      Math.round(blend(v, to.colors[i][j], t)),
     );
     style.setProperty("--" + key, "rgb(" + channels.join(" ") + ")");
   });
@@ -92,7 +83,7 @@ function paint(from, to, t) {
     );
   // Spread the phone lamp past the paper edges as the poster enters view.
   style.setProperty("--lamp-spread", blend(from.spread, to.spread, t));
-  style.setProperty("--noise", blend(from.noise, to.noise, t));
+  style.setProperty("--lamp-weight", blend(Number(from.lamp), Number(to.lamp), t));
 }
 let tops,
   positions,
@@ -154,6 +145,7 @@ function update() {
       else a.removeAttribute("aria-current");
     });
     activeChapter = section;
+    if (section !== 0) root.classList.remove("lighting-cover");
   }
   let i = 0;
   while (i + 1 < positions.length && y >= positions[i + 1]) i++;
@@ -242,12 +234,7 @@ const fromStart =
 if (fromStart) sessionStorage.removeItem("annual-title-arrival");
 const cover = document.querySelector(".cover-group");
 if (scrollY < innerHeight) {
-  if (!fromStart)
-    animateNode(
-      document.querySelector(".lights"),
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 1600 },
-    );
+  if (!motion.matches) root.classList.add("lighting-cover");
   drawBowl(cover.querySelector(".bowl"));
   if (!fromStart || !document.startViewTransition)
     appear(cover.querySelector("h1"), fromStart ? 0 : 1200);
