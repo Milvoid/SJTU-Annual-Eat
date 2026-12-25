@@ -1,3 +1,4 @@
+:root { --poster-base: #eee8e0; }
 .chapter {
   position: relative;
   min-height: 100svh;
@@ -66,12 +67,9 @@
   display: block;
 }
 #cover-title span:first-child {
-  font: 500 0.53em/1.2 var(--digits);
-  margin-bottom: 0.36em;
-  font-variation-settings:
-    "opsz" 144,
-    "SOFT" 100,
-    "WONK" 0;
+  font-size: .53em;
+  line-height: 1.2;
+  margin-bottom: .36em;
 }
 .cover-group p {
   margin: 23px auto 0;
@@ -463,6 +461,8 @@
   flex: none;
 }
 .merchant {
+  font-family: var(--body);
+  font-weight: 600;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -470,7 +470,6 @@
 }
 .rank .merchant {
   font-size: 22px;
-  font-weight: 600;
 }
 .rank strong {
   margin-left: auto;
@@ -624,9 +623,6 @@
   min-width: 6px;
   flex: 1;
   border-bottom: 1px dotted var(--rule);
-}
-.receipt-row > b {
-  font-weight: 500;
 }
 .receipt-row .merchant {
   max-width: 73%;
@@ -851,16 +847,34 @@ footer p a {
   container-type: inline-size;
 }
 .board {
+  --gap: .833333cqw;
+  --label-size: 1.68cqw;
+  --metric-size: 4.35cqw;
+  --art-size: 15.833333cqw;
   position: relative;
   height: 100%;
   display: grid;
-  padding: 2cqw;
-  gap: .85cqw;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  --label-size: 1.35cqw;
-  --metric-size: 4.35cqw;
-  --tile-padding: 1.1cqw;
+  padding: 1.25cqw;
+  gap: var(--gap);
+  grid-template-rows: var(--art-size) 1fr var(--art-size);
+}
+.board-row, .shops {
+  display: grid;
+  gap: var(--gap);
+  min-height: 0;
+}
+.overview {
+  grid-template-columns: 468fr repeat(3, 220fr) var(--art-size);
+}
+.highlights {
+  grid-template-columns: minmax(0, 1fr) 43.6cqw minmax(0, 1fr);
+}
+.shops {
+  grid-area: 1 / 1;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.milestones {
+  grid-template-columns: var(--art-size) 304fr var(--art-size) 284fr 312fr;
 }
 .tile {
   min-width: 0;
@@ -869,91 +883,143 @@ footer p a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .35em;
-  padding: var(--tile-padding);
-  background: #fffcf7;
-  border-radius: 1.35cqw;
+  gap: .38em;
+  padding: 1cqw;
+  background: #fbf8f3;
+  border-radius: 1.55cqw;
   text-align: center;
-  font: 500 var(--label-size)/1.3 var(--body);
+  font: 500 var(--label-size)/1.25 var(--body);
   color: var(--day-ink);
 }
 .centerpiece {
-  grid-area: 3 / 5 / 7 / 9;
-  background: linear-gradient(145deg, #ffdaa3, #ffebd8);
+  background: linear-gradient(135deg, #ffecd4, #ffd194);
+  gap: .48em;
 }
-.centerpiece .bowl { width: 5.3cqw; stroke: currentColor; }
-#summary-title { font-size: 2.65cqw; }
-#summary-title span { display: block; }
-#summary-title span:first-child { font: 500 1.35em/1.1 var(--digits); }
-.centerpiece time { margin-top: .35em; font: 400 .76em/1.3 var(--body); }
-.total { grid-area: 1 / 1 / 6 / 5; --metric-size: 5.2cqw; }
-.meal-0 { grid-area: 1 / 5 / 3 / 7; }
-.meal-1 { grid-area: 1 / 7 / 3 / 9; }
-.meal-2 { grid-area: 6 / 1 / 9 / 3; }
-.maximum { grid-area: 6 / 3 / 9 / 5; }
-.earliest { grid-area: 5 / 9 / 7 / 13; }
-.first { grid-area: 7 / 5 / 9 / 9; }
-.tile.peak { grid-area: 7 / 9 / 9 / 13; }
-.shop:where([data-metric="merchant"], [data-metric="frequent"]) { grid-area: 1 / 9 / 5 / 13; }
-[data-metric="frequent"] { grid-row-end: 3; }
-[data-metric="spent"] { grid-area: 3 / 9 / 5 / 13; }
+#summary-title { font-size: 3.35cqw; line-height: 1.2; }
+.centerpiece time { font: 400 .8em/1.3 var(--body); }
+.picture { background: #f8f4ed; }
+.sketch {
+  display: block;
+  width: 88%;
+  height: 88%;
+  fill: none;
+  stroke: #191714;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.centerpiece .sketch { width: 9.6cqw; height: 9.6cqw; }
+.sketch .wash { fill: #f5e5d0; stroke: none; }
+.centerpiece .wash { fill: #fff1da; }
+.clock .wash { fill: #f6e4d9; }
+.ticket .wash { fill: #f6e9ca; }
+.sketch .paper { fill: #fffdf8; }
+.sketch .shade { fill: #ebe6de; }
+.sketch .fine, .sketch .detail { stroke: #625e58; stroke-width: 2.4; }
+.sketch .detail { stroke-width: 1.7; }
+.sketch .accent { fill: var(--amber); stroke: none; }
+.sketch .mark { stroke: var(--lamp-accent); stroke-width: 5; }
+.total { --metric-size: 5.4cqw; --label-size: 1.95cqw; }
 .metric {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-  font: 600 var(--metric-size)/1.07 "SF Pro Display", -apple-system, "Inter", sans-serif;
+  font: 600 var(--metric-size)/1.06 "SF Pro Display", -apple-system, "Inter", sans-serif;
   letter-spacing: -.02em;
 }
 .metric.compact { font-size: calc(.86 * var(--metric-size)); }
 .metric em {
   font-style: normal;
-  background: linear-gradient(105deg, #a8611a, #a15758);
+  background: linear-gradient(125deg, #ee942f, #dd6d71);
   background-clip: text;
   color: transparent;
 }
-.total em { background-image: linear-gradient(105deg, #95500c, #923f48); }
+.total em { background-image: linear-gradient(125deg, #dc7a15, #c35354); }
 .metric small { color: var(--day-ink); font: 500 .43em/1 var(--body); }
-.shop .merchant {
-  max-width: 100%;
-  font: 500 2.65cqw/1.25 var(--heading);
+.shop {
+  padding: .5cqw 1.05cqw;
+  gap: .16em;
+  --label-size: 1.32cqw;
 }
-.shop-metrics, .shop-metrics > div { display: flex; align-items: center; }
-.shop-metrics { max-width: 100%; justify-content: center; gap: 1.3em; }
-.shop-metrics > div { flex-direction: column; min-width: 0; gap: .2em; }
-.shop-metrics .metric { font-size: 1.65em; }
-.peak .metric { font-size: 1.5em; }
-.month-bars { display: flex; gap: .25em; align-items: end; height: 2em; }
-.month-bars i { width: .34em; background: #ddc6a9; }
+.shop .merchant { max-width: 100%; font-size: 1.96cqw; line-height: 1.18; }
+.shop:only-child { gap: .8em; --label-size: 1.48cqw; }
+.shop:only-child .merchant { font-size: 2.45cqw; }
+.shop .merchant.long-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.13em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.shop-metrics {
+  display: flex;
+  max-width: 100%;
+  gap: 1.2em;
+  align-items: baseline;
+}
+.shop-metrics > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: .18em;
+  min-width: 0;
+  white-space: nowrap;
+}
+.shop-metrics .metric { font-size: 1.78em; }
+.tile.peak { gap: .18em; }
+.peak .metric { font-size: 1.75em; }
+.month-bars {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  width: 70%;
+  height: 48%;
+  margin-bottom: .3em;
+}
+.month-bars i { width: 5%; background: #d8c5ab; border-radius: 1em; }
 .month-bars .highest { background: var(--lamp-accent); }
 @media (orientation: portrait) {
   .board-frame { width: min(100%, 46.20853svh); aspect-ratio: 390 / 844; }
   .board {
-    padding: 4cqw 3cqw;
-    --gap: 1.6cqw;
-    gap: var(--gap);
+    --gap: 1.53846cqw;
+    --art-size: 30.59829cqw;
+    --label-size: 3.65cqw;
+    --metric-size: 9.7cqw;
+    padding: 4.10256cqw 2.5641cqw;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: 16% 10% calc(15% - 3 * var(--gap)) 18% 19% calc(22% - 2 * var(--gap));
-    --label-size: 3.3cqw;
-    --metric-size: 10.5cqw;
-    --tile-padding: 2.3cqw;
+    /* Reserve equal heights above and below the full-width title. */
+    --title-height: 36.92308cqw;
+    --side-height: calc((100% - var(--title-height)) / 2 - 3 * var(--gap));
+    grid-template-rows:
+      var(--art-size) 22cqw calc(var(--side-height) - var(--art-size) - 22cqw)
+      var(--title-height)
+      var(--art-size) calc(var(--side-height) - 2 * var(--art-size)) var(--art-size);
   }
-  .tile { border-radius: 3.5cqw; }
-  .total { grid-area: 1 / 1 / 2 / 7; --metric-size: 13cqw; }
-  .meal-0 { grid-area: 2 / 1 / 3 / 3; }
-  .meal-1 { grid-area: 2 / 3 / 3 / 5; }
-  .meal-2 { grid-area: 2 / 5 / 3 / 7; }
-  .shop:where([data-metric="merchant"], [data-metric="frequent"]) { grid-area: 3 / 1 / 4 / 7; }
-  [data-metric="frequent"] { grid-area: 3 / 1 / 4 / 4; }
-  [data-metric="spent"] { grid-area: 3 / 4 / 4 / 7; }
-  .centerpiece { grid-area: 4 / 1 / 5 / 7; gap: .1em; }
-  .centerpiece .bowl { width: 7cqw; }
-  #summary-title { font-size: 5.5cqw; }
-  .shop .merchant { font-size: 5.1cqw; }
-  .maximum { grid-area: 5 / 1 / 6 / 4; }
-  .first { grid-area: 5 / 4 / 6 / 7; }
-  .earliest { grid-area: 6 / 1 / 7 / 3; }
-  .tile.peak { grid-area: 6 / 3 / 7 / 7; }
-  .month-bars { height: 3.6em; }
+  .board-row { display: contents; }
+  .tile { border-radius: 3.6cqw; padding: 1.6cqw; gap: .3em; }
+  .total { grid-area: 1 / 1 / 2 / 5; --metric-size: 11.6cqw; --label-size: 4.1cqw; }
+  .shuttle { grid-area: 1 / 5 / 2 / 7; }
+  .meal { grid-row: 2; grid-column: span 2; }
+  .shops {
+    grid-area: 3 / 1 / 4 / 7;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .shop, .shop:only-child { --label-size: 3.2cqw; gap: .25em; }
+  .shop .merchant { font-size: 4.6cqw; }
+  .shop:only-child .merchant { font-size: 5.1cqw; }
+  .shop-metrics .metric { font-size: 1.65em; }
+  .centerpiece { grid-area: 4 / 1 / 5 / 7; gap: .28em; }
+  .centerpiece .sketch { width: 16cqw; height: 16cqw; }
+  #summary-title { font-size: 6.9cqw; }
+  .clock { grid-area: 5 / 1 / 6 / 3; }
+  .earliest { grid-area: 5 / 3 / 6 / 7; }
+  .first { grid-area: 6 / 1 / 7 / 4; }
+  .maximum { grid-area: 6 / 4 / 7 / 7; }
+  .tile.peak { grid-area: 7 / 1 / 8 / 5; }
+  .ticket { grid-area: 7 / 5 / 8 / 7; }
 }
 @media (forced-colors: active) {
   .metric em { color: CanvasText; }

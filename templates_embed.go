@@ -22,12 +22,11 @@ var assets embed.FS
 var fontStyles = embeddedFonts()
 var words = loadCopy()
 var pages = template.Must(template.New("pages").Funcs(template.FuncMap{
-	"fonts":       func() template.CSS { return fontStyles },
-	"sectionIDs":  func() []string { return []string{"cover", "year", "day", "place", "moments", "summary"} },
-	"mealInitial": func(label string) string { return string([]rune(label)[0]) },
-	"inc":         func(i int) int { return i + 1 },
-	"word":        word,
-	"titleParts":  strings.Fields,
+	"fonts":      func() template.CSS { return fontStyles },
+	"sectionIDs": func() []string { return []string{"cover", "year", "day", "place", "moments", "summary"} },
+	"inc":        func(i int) int { return i + 1 },
+	"word":       word,
+	"titleParts": strings.Fields,
 	"largeMoney": func(value string) bool {
 		n, err := strconv.ParseFloat(strings.TrimPrefix(value, "¥"), 64)
 		return err == nil && n > 10000

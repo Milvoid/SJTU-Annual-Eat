@@ -41,8 +41,11 @@ const dayScenes = [
   light[document.getElementById("day").dataset.peak],
 ];
 const desktopPoster = scene("lamp", 50, 23, 50, 23);
+desktopPoster.intensity = [36, 30];
+desktopPoster.colors[0] = desktopPoster.colors[4] = rgb("poster-base");
 const phonePoster = {
-  ...scene("lamp", 50, 18, 50, 18),
+  ...desktopPoster,
+  position: [50, 18, 50, 18],
   spread: 1.4,
 };
 const chaptersLight = [
@@ -81,7 +84,6 @@ function paint(from, to, t) {
       "--intensity" + (i + 1),
       blend(from.intensity[i], to.intensity[i], t) + "%",
     );
-  // Spread the phone lamp past the paper edges as the poster enters view.
   style.setProperty("--lamp-spread", blend(from.spread, to.spread, t));
   style.setProperty("--lamp-weight", blend(Number(from.lamp), Number(to.lamp), t));
 }
@@ -348,7 +350,11 @@ if (location.protocol === "file:") {
 
 // Keep each metric within its share of the tile, including unusually long amounts.
 const board = document.querySelector(".board");
-function fitBoardNumbers() {
+function fitBoardText() {
+  for (const name of board.querySelectorAll(".shop .merchant")) {
+    name.classList.remove("long-name");
+    if (name.scrollWidth > name.clientWidth) name.classList.add("long-name");
+  }
   for (const metric of board.querySelectorAll(".metric")) {
     metric.style.fontSize = "";
     const tile = metric.closest(".tile");
@@ -358,13 +364,13 @@ function fitBoardNumbers() {
     }
   }
 }
-new ResizeObserver(fitBoardNumbers).observe(board);
-document.fonts.ready.then(fitBoardNumbers);
+new ResizeObserver(fitBoardText).observe(board);
+document.fonts.ready.then(fitBoardText);
 
 new IntersectionObserver(([entry]) => {
   for (const animation of board.getAnimations({ subtree: true })) animation.cancel();
   if (!entry.isIntersecting || motion.matches) return;
-  const tiles = Array.from(board.children, tile => ({
+  const tiles = Array.from(board.querySelectorAll(".tile"), tile => ({
     tile,
     distance: Math.hypot(tile.offsetLeft + tile.offsetWidth / 2 - board.clientWidth / 2,
                          tile.offsetTop + tile.offsetHeight / 2 - board.clientHeight / 2),

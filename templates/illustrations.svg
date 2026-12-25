@@ -9,3 +9,47 @@
 {{define "keys"}}<svg class="keys" viewBox="0 0 120 64" aria-hidden="true">
  <g><rect x="4" y="12" width="49" height="43" rx="7"/><text class="modifier" x="28.5" y="34"></text></g>
  <g class="key"><rect x="67" y="12" width="49" height="43" rx="7"/><rect class="key-flash" x="67" y="12" width="49" height="43" rx="7"/><text class="letter" x="91.5" y="34"></text></g></svg>{{end}}
+
+{{define "supper"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="wash" d="M17 76C11 43 32 14 66 19Q112 9 129 50C148 88 117 124 76 126Q20 133 17 76Z"/>
+ <path class="detail" d="M16 117q46 3 99-1m5-1 10-1"/>
+ <path class="paper" d="M51 103l-1 11q18 4 42 0l-2-11"/>
+ <path class="paper" d="M19 64Q23 104 64 109C104 114 119 87 123 61Q72 48 19 64Z"/>
+ <path class="paper" d="M19 64C20 50 118 46 123 61C123 74 22 78 19 64Z"/>
+ <path class="detail" d="M28 66q12-10 25-3t26 0q16-8 31 0M34 83q4 9 13 12"/>
+ <path class="accent" d="M48 63C48 55 55 51 63 52C78 51 84 60 81 66Q65 70 48 63Z"/>
+ <path d="M85 65Q109 33 128 14M97 62Q116 43 136 25"/>
+ <path d="M39 48C47 36 33 32 41 21M59 41C69 28 52 23 62 10M79 43C86 33 75 30 82 21"/>
+</svg>{{end}}
+
+{{define "shuttle"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="wash" d="M12 68Q17 29 52 20C89 9 126 27 134 69Q141 116 98 124C53 134 4 116 12 68Z"/>
+ <path class="detail" d="M7 108q28 1 48-1m12 0q33 1 65-2M6 84l10-1M9 74l5-1"/>
+ <path class="paper" d="M21 89L23 48Q24 34 38 34L99 32Q111 33 116 43L127 70L128 93Q124 98 112 97L26 98Q18 97 21 89Z"/>
+ <path class="shade" d="M33 44Q56 43 83 43L83 68L32 69Z M94 43L107 42Q112 47 119 68L95 68Z"/>
+ <path class="fine" d="M49 45l-1 22M66 45l1 22M90 76l1 19M109 76l13-1"/>
+ <path class="accent" d="M25 77Q52 78 85 76L85 84Q49 86 25 85Z"/>
+ <path class="paper" d="M34 96C34 89 39 85 46 85C53 85 57 90 57 97C57 104 52 108 45 108C38 108 34 103 34 96ZM94 95C94 88 100 84 106 84C113 84 117 90 117 96C117 103 112 107 105 107C98 107 94 102 94 95Z"/>
+ <path class="fine" d="M44 96l3 1m57-2 3 1M124 83l3-1"/>
+ <path class="detail" d="M36 49l-1 8M100 47l4-1M25 29q22-4 39-3"/>
+</svg>{{end}}
+
+{{define "ticket"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="wash" d="M10 61Q14 22 55 19C87 12 125 25 132 59Q147 110 100 124C51 138 6 120 10 61Z"/>
+ <path class="shade" d="M23 37L91 14Q104 54 118 107L46 127Q35 82 23 37Z"/>
+ <path class="paper" d="M34 18Q65 22 109 24L103 127L92 119L83 125L73 117L61 123L51 115L40 121L29 115Q34 60 34 18Z"/>
+ <path class="fine" d="M48 36q20 2 44 2M47 48q9 1 18 1m15 1 12 1M46 60q11 1 23 1m10 1 11 1M45 71q13 2 21 1"/>
+ <path class="detail" stroke-dasharray="3 5" d="M43 84q24 2 48 2"/>
+ <path class="fine" d="M44 97l-1 10m6-10-1 9m6-9v11m5-10-1 10m6-11-1 11"/>
+ <path class="mark" d="M76 100l8 7q13-18 32-30"/>
+</svg>{{end}}
+
+{{define "clock"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="wash" d="M14 56Q30 9 84 17C125 21 145 67 126 100Q111 137 59 129C21 125 0 92 14 56Z"/>
+ <path d="M43 110l-9 14m65-15 9 14M71 26l-1-12m-8 1 16-1"/>
+ <path class="shade" d="M18 46Q7 24 31 17Q44 14 52 24Q32 34 18 46ZM92 22Q105 9 122 23Q132 32 125 45Q109 31 92 22Z"/>
+ <path class="paper" d="M22 72C23 42 45 25 72 25C101 24 123 45 122 74C122 102 101 121 71 121C41 120 21 100 22 72Z"/>
+ <path class="fine" d="M71 34v9M110 73h-8M71 111v-8M33 73l9-1"/>
+ <path class="detail" d="M51 40l3 5M90 40l-3 5M104 55l-4 2M104 92l-5-3M90 105l-3-5M51 105l3-5M39 92l5-3M40 54l5 3"/>
+ <path class="mark" d="M54 56Q64 66 71 74L96 61"/>
+</svg>{{end}}
