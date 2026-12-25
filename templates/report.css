@@ -216,7 +216,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   padding-top: 32px;
 }
-.month {
+.bar {
   position: relative;
   display: flex;
   flex-flow: column;
@@ -227,7 +227,7 @@
   padding: 0;
   background: none;
 }
-.month:hover {
+.bar:hover {
   background: none;
 }
 .track {
@@ -253,7 +253,7 @@
   width: 5px;
   height: 5px !important;
 }
-.month-index {
+.bar-index {
   font-size: 15px;
   color: var(--muted);
 }
@@ -279,20 +279,20 @@
   color: var(--day-ink);
   font: 13px var(--body);
 }
-.month:first-child .tooltip {
+.bar:first-child .tooltip {
   left: 0;
   transform: none;
 }
-.month:last-child .tooltip {
+.bar:last-child .tooltip {
   left: auto;
   right: 0;
   transform: none;
 }
-.month:is([aria-pressed="true"], :focus-visible) .tooltip {
+.bar:is([aria-pressed="true"], :focus-visible) .tooltip {
   opacity: 1;
 }
 @media (hover: hover) {
-  .month:hover .tooltip {
+  .bar:hover .tooltip {
     opacity: 1;
   }
 }
@@ -302,6 +302,42 @@
 #day {
   display: block;
   padding-bottom: 0;
+}
+.hourly {
+  margin-top: 6svh;
+  padding-bottom: 15svh;
+}
+.hourly .bars {
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+.hourly .column {
+  width: min(14px, 65%);
+}
+.hourly .zero .column {
+  width: 5px;
+}
+.hour-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.hour-axis span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.hourly .bar:nth-child(-n+5) .tooltip,
+.hourly .bar:first-child .peak-label {
+  left: 0;
+  transform: none;
+}
+.hourly .bar:nth-last-child(-n+5) .tooltip,
+.hourly .bar:last-child .peak-label {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 .day-story {
   display: grid;
@@ -387,7 +423,7 @@
   align-content: center;
 }
 .step h3 {
-  font: 600 clamp(32px, 3vw, 48px) / 1.35 var(--heading);
+  font: 500 clamp(32px, 3vw, 48px) / 1.35 var(--heading);
 }
 .step p {
   margin-top: 15px;
@@ -572,7 +608,7 @@
 }
 .moment h3 {
   margin: 23px 0 18px;
-  font: 600 22px/1.4 var(--heading);
+  font: 500 22px/1.4 var(--heading);
 }
 .receipt-row {
   display: flex;
@@ -688,7 +724,11 @@ footer p a {
   .column {
     width: 16px;
   }
-  .month-index {
+  .hourly .column {
+    width: 7px;
+  }
+  .hour-axis,
+  .bar-index {
     font-size: 12px;
   }
   .peak-label {
@@ -834,7 +874,7 @@ footer p a {
   background: #fffcf7;
   border-radius: 1.35cqw;
   text-align: center;
-  font: 500 var(--label-size)/1.3 var(--heading);
+  font: 500 var(--label-size)/1.3 var(--body);
   color: var(--day-ink);
 }
 .centerpiece {
@@ -853,7 +893,7 @@ footer p a {
 .maximum { grid-area: 6 / 3 / 9 / 5; }
 .earliest { grid-area: 5 / 9 / 7 / 13; }
 .first { grid-area: 7 / 5 / 9 / 9; }
-.peak { grid-area: 7 / 9 / 9 / 13; }
+.tile.peak { grid-area: 7 / 9 / 9 / 13; }
 .shop:where([data-metric="merchant"], [data-metric="frequent"]) { grid-area: 1 / 9 / 5 / 13; }
 [data-metric="frequent"] { grid-row-end: 3; }
 [data-metric="spent"] { grid-area: 3 / 9 / 5 / 13; }
@@ -872,10 +912,10 @@ footer p a {
   color: transparent;
 }
 .total em { background-image: linear-gradient(105deg, #95500c, #923f48); }
-.metric small { color: var(--day-ink); font: 500 .43em/1 var(--heading); }
+.metric small { color: var(--day-ink); font: 500 .43em/1 var(--body); }
 .shop .merchant {
   max-width: 100%;
-  font: 600 2.65cqw/1.25 var(--heading);
+  font: 500 2.65cqw/1.25 var(--heading);
 }
 .shop-metrics, .shop-metrics > div { display: flex; align-items: center; }
 .shop-metrics { max-width: 100%; justify-content: center; gap: 1.3em; }
@@ -912,7 +952,7 @@ footer p a {
   .maximum { grid-area: 5 / 1 / 6 / 4; }
   .first { grid-area: 5 / 4 / 6 / 7; }
   .earliest { grid-area: 6 / 1 / 7 / 3; }
-  .peak { grid-area: 6 / 3 / 7 / 7; }
+  .tile.peak { grid-area: 6 / 3 / 7 / 7; }
   .month-bars { height: 3.6em; }
 }
 @media (forced-colors: active) {

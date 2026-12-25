@@ -18,7 +18,7 @@
 
 仅依赖 Go 标准库，使用 Go 1.25.4 或更新版本。四平台交叉编译无需 C 工具链。macOS `.app` 打包需要系统自带的 `sips`、`iconutil` 和 `codesign`。
 
-网页字体子集和 OFL 许可证位于 `assets/fonts/`。`go build` 可直接使用已提交的子集。运行四平台脚本前，使用 `python3 -m pip install "fonttools[woff]"` 安装子集工具。脚本首次从固定版本的 Google Fonts 下载并校验字体，后续使用 `build/font-sources/` 缓存离线生成。
+网页字体子集和 OFL 许可证位于 `assets/fonts/`。`go build` 可直接使用已提交的子集。运行四平台脚本前，使用 `python3 -m pip install "fonttools[woff]"` 安装子集工具。脚本首次从固定版本的 ChillJinshuSong 和 Google Fonts 下载并校验字体，后续使用 `build/font-sources/` 缓存离线生成。
 
 源码中的凭据始终为空。在仓库根目录创建 `credentials.local`（已被 Git 忽略），仅在本地填入自己的授权客户端凭据：
 

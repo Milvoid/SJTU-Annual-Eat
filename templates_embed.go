@@ -48,7 +48,7 @@ func asset(name string) string {
 func embeddedFonts() template.CSS {
 	var css strings.Builder
 	for _, f := range []struct{ family, file, weight, license string }{
-		{"Noto Sans SC", "notosanssc", "600", "NotoSansSC"},
+		{"Chill Jinshu Song Pro", "chilljinshusong", "500", "ChillJinshuSong"},
 		{"Inter", "inter", "600", "Inter"},
 		{"Fraunces", "fraunces", "100 900", "Fraunces"},
 	} {
@@ -103,8 +103,8 @@ func illustration(name string) (template.HTML, error) {
 
 func money(amount float64) string { return fmt.Sprintf("%.2f", amount) }
 
-type monthBar struct {
-	Month       int
+type chartBar struct {
+	Index       string
 	Amount, Tip string
 	Percent     float64
 	Peak, Zero  bool
@@ -136,7 +136,7 @@ type reportView struct {
 	YearIntro, Total, TotalLine, PeakLine string
 	DayNote, PlaceNote                    string
 	Large                                 bool
-	Months                                []monthBar
+	Months, Hourly                        []chartBar
 	Steps                                 []dayStep
 	Hours                                 []hourArc
 	Rows                                  []placeRow
@@ -173,7 +173,7 @@ func reportForSession(raw []byte, year int, origin, dates string) ([]byte, error
 	v.PeakLine = word("year.peak", "month", r.PeakMonth, "month_amount", money(r.PeakMonthAmount))
 	for m := 1; m <= 12; m++ {
 		amount := r.MonthlyAmount[strconv.Itoa(m)]
-		v.Months = append(v.Months, monthBar{m, money(amount), word("year.chart_tooltip", "month", m, "amount", money(amount)), percentage(amount, r.PeakMonthAmount), m == r.PeakMonth, amount == 0})
+		v.Months = append(v.Months, chartBar{fmt.Sprintf("%02d", m), money(amount), word("year.chart_tooltip", "month", m, "amount", money(amount)), percentage(amount, r.PeakMonthAmount), m == r.PeakMonth, amount == 0})
 	}
 	v.buildDay(r)
 	v.buildPlaces(r)
@@ -199,14 +199,22 @@ func percentage(value, total float64) float64 {
 }
 
 func (v *reportView) buildDay(r *analysis.ReportData) {
-	peak, maxCount := 0, 0
+	peak, maxCount, amountPeak := 0, 0, 0
 	for h := 0; h < 24; h++ {
 		count := r.TimeDistribution[strconv.Itoa(h)]
+		if r.HourlyAmount[h] > r.HourlyAmount[amountPeak] {
+			amountPeak = h
+		}
 		if count > maxCount {
 			peak, maxCount = h, count
 		}
 	}
 	for h := 0; h < 24; h++ {
+		amount, highest := r.HourlyAmount[h], r.HourlyAmount[amountPeak]
+		v.Hourly = append(v.Hourly, chartBar{
+			Amount: money(amount), Tip: fmt.Sprintf("%02d:00 · ¥%.2f", h, amount),
+			Percent: percentage(amount, highest), Peak: h == amountPeak && highest > 0, Zero: amount == 0,
+		})
 		// The butt-ended arcs leave two degrees of daylight between hours.
 		start, end := (float64(h)+1.0/15)*math.Pi/12-math.Pi/2, (float64(h)+14.0/15)*math.Pi/12-math.Pi/2
 		d := fmt.Sprintf("M %.3f %.3f A 198 198 0 0 1 %.3f %.3f", 210+198*math.Cos(start), 210+198*math.Sin(start), 210+198*math.Cos(end), 210+198*math.Sin(end))

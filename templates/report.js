@@ -273,16 +273,16 @@ const reveal = new IntersectionObserver(
         );
         duration = 150;
       } else if (target.matches(".chart")) {
-        target
-          .querySelectorAll(".column")
-          .forEach((bar, i) =>
-            animateNode(
-              bar,
-              [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
-              { duration: 480, delay: delay + i * 40, fill: "backwards" },
-            ),
-          );
-        duration = 920;
+        const interval = target.matches(".hourly") ? 25 : 40;
+        const columns = target.querySelectorAll(".column");
+        columns.forEach((bar, i) =>
+          animateNode(
+            bar,
+            [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+            { duration: 480, delay: delay + i * interval, fill: "backwards" },
+          ),
+        );
+        duration = 480 + (columns.length - 1) * interval;
       } else if (target.matches(".ranking")) {
         target
           .querySelectorAll(".proportion")
@@ -313,11 +313,11 @@ document
     ".page > .wrap > header,.step > div,.year-stat,.chart,.ranking,.place-metrics,.slip",
   )
   .forEach((el) => reveal.observe(el));
-const months = [...document.querySelectorAll(".month")];
-months.forEach((button) =>
+const bars = document.querySelectorAll(".bar");
+bars.forEach((button) =>
   button.addEventListener("click", () => {
     const active = button.getAttribute("aria-pressed") !== "true";
-    months.forEach((b) =>
+    bars.forEach((b) =>
       b.setAttribute("aria-pressed", String(active && b === button)),
     );
   }),

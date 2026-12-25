@@ -58,3 +58,25 @@ func TestDominantYear(t *testing.T) {
 		t.Fatalf("selected year override: %s %v", out, err)
 	}
 }
+
+func TestHourlyAmountBeijing(t *testing.T) {
+	// At 16:00 UTC the payment belongs to the next Beijing day.
+	midnight := time.Date(2026, 1, 1, 16, 0, 0, 0, time.UTC).Unix()
+	report, err := buildReport([]eatEntity{
+		{Merchant: "A", PayTime: midnight - 1, Amount: 23.75},
+		{Merchant: "B", PayTime: midnight, Amount: 0.1},
+		{Merchant: "A", PayTime: midnight + 3599, Amount: 0.2},
+		{Merchant: "B", PayTime: midnight + 3600, Amount: 2.05},
+		{Merchant: "B", PayTime: midnight + 86400, Amount: 1},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := [24]float64{0: 1.30, 1: 2.05, 23: 23.75}
+	if report.HourlyAmount != want {
+		t.Fatalf("hourly amounts = %v, want %v", report.HourlyAmount, want)
+	}
+	if report.TimeDistribution["0"] != 3 || report.TimeDistribution["23"] != 1 {
+		t.Fatalf("unexpected ring counts: %v", report.TimeDistribution)
+	}
+}

@@ -1,4 +1,9 @@
 {{define "atmosphere"}}<div class="atmosphere" aria-hidden="true"><div class="lights"><i></i><i></i></div></div><div class="grain" aria-hidden="true"></div>{{end}}
+{{define "bars"}}<div class="bars">
+ {{range .}}<button type="button" class="bar {{if .Peak}}peak{{end}} {{if .Zero}}zero{{end}}" aria-label="{{.Tip}}" aria-pressed="false">
+ <span class="track"><span class="column" style="height:{{.Percent}}%"></span>{{if .Peak}}<b class="peak-label">{{.Amount}}</b>{{end}}</span>
+ {{if .Index}}<span class="bar-index">{{.Index}}</span>{{end}}<span class="tooltip">{{.Tip}}</span></button>{{end}}
+ </div>{{end}}
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
@@ -12,11 +17,7 @@
 <section id="year" class="chapter page" aria-labelledby="year-title"><div class="wrap">
  <header><p class="eyebrow">{{word "nav.year"}}</p><h2 id="year-title">{{.YearIntro}}</h2></header>
  <div class="year-stat"><strong class="hero-num number {{if .Large}}smaller{{end}}">{{.Total}}</strong><p>{{.TotalLine}}</p></div>
- <figure class="chart"><figcaption>{{word "year.chart_label"}}</figcaption><div class="bars">
- {{range .Months}}<button type="button" class="month {{if .Peak}}peak{{end}} {{if .Zero}}zero{{end}}" aria-label="{{.Tip}}" aria-pressed="false">
- <span class="track"><span class="column" style="height:{{.Percent}}%"></span>{{if .Peak}}<b class="peak-label">{{.Amount}}</b>{{end}}</span>
- <span class="month-index">{{printf "%02d" .Month}}</span><span class="tooltip">{{.Tip}}</span></button>{{end}}
- </div></figure><p class="chart-note">{{.PeakLine}}</p>
+ <figure class="chart"><figcaption>{{word "year.chart_label"}}</figcaption>{{template "bars" .Months}}</figure><p class="chart-note">{{.PeakLine}}</p>
 </div></section>
 <section id="day" class="chapter page" aria-labelledby="day-title" data-peak="{{.PeakScene}}"><div class="wrap">
  <header><p class="eyebrow">{{word "day.eyebrow"}}</p><h2 id="day-title">{{word "day.title"}}</h2></header>
@@ -28,6 +29,8 @@
  </div></div><div class="steps">{{range .Steps}}
  <article class="step" data-begin="{{.Begin}}" data-end="{{.End}}"><div><h3>{{.Label}}</h3><span class="sr">{{.Value}}</span>{{if not $.DayNote}}<p>{{.Line}}</p>{{end}}</div></article>
  {{end}}</div></div>
+ <figure class="chart hourly">{{template "bars" .Hourly}}
+ <div class="hour-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></figure>
 </div></section>
 <section id="place" class="chapter page" aria-labelledby="place-title"><div class="wrap">
  <header><p class="eyebrow">{{word "place.eyebrow"}}</p><h2 id="place-title">{{word "place.title"}}</h2></header>

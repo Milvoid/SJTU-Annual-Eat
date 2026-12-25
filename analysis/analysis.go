@@ -59,12 +59,14 @@ type ReportData struct {
 	ReportJSON               template.JS
 	MerchantAmount           map[string]float64
 	MonthlyAmount            map[string]float64
+	HourlyAmount             [24]float64
 	TimeDistribution         map[string]int
 }
 
 type chartData struct {
 	MerchantAmount   map[string]float64 `json:"MerchantAmount"`
 	MonthlyAmount    map[string]float64 `json:"MonthlyAmount"`
+	HourlyAmount     [24]float64        `json:"HourlyAmount"`
 	TimeDistribution map[string]int     `json:"TimeDistribution"`
 }
 
@@ -183,6 +185,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 	merchantCount := map[string]int{}
 	merchantAmount := map[string]float64{}
 	monthAmount := map[string]float64{}
+	var hourlyAmount [24]float64
 	hourCount := map[string]int{}
 
 	var (
@@ -203,8 +206,9 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 		monthKey := fmt.Sprintf("%d", int(t.Month()))
 		monthAmount[monthKey] = math.Round((monthAmount[monthKey]+r.Amount)*100) / 100
 
-		hourKey := fmt.Sprintf("%d", t.Hour())
-		hourCount[hourKey]++
+		hour := t.Hour()
+		hourCount[strconv.Itoa(hour)]++
+		hourlyAmount[hour] = math.Round((hourlyAmount[hour]+r.Amount)*100) / 100
 
 		dayKey := t.Format("2006-01-02")
 		if prev, ok := dayEarliest[dayKey]; !ok || r.PayTime < prev.PayTime {
@@ -257,6 +261,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 		MerchantAmount:   merchantAmount,
 		MonthlyAmount:    monthAmount,
 		TimeDistribution: hourCount,
+		HourlyAmount:     hourlyAmount,
 	}
 	reportJSON, _ := json.Marshal(chart)
 
@@ -287,6 +292,7 @@ func buildReport(records []eatEntity) (*ReportData, error) {
 		MerchantAmount:       merchantAmount,
 		MonthlyAmount:        monthAmount,
 		TimeDistribution:     hourCount,
+		HourlyAmount:         hourlyAmount,
 	}, nil
 }
 
