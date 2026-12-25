@@ -37,6 +37,7 @@
   "cover": {
     "title": "{year} 思源码年度报告",
     "subtitle": "这一年在交大刷卡吃过的饭、赶过的路，都在这里了。",
+    "about": "关于",
     "scroll_hint": "向下翻看"
   },
   "year": {
@@ -61,6 +62,7 @@
   },
   "day": {
     "eyebrow": "日常节奏",
+    "hourly_title": "日内消费分布",
     "title": "三餐与刷码时刻",
     "breakfast": {
       "zero": "早上没留下刷码记录，早八全靠一口仙气吊着吧。",

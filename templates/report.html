@@ -13,6 +13,12 @@
 <main>
 <section id="cover" class="chapter" aria-labelledby="cover-title"><div class="cover-group">
  {{art "plate"}}<h1 id="cover-title">{{range titleParts .Title}}<span>{{.}}</span> {{end}}</h1><p>{{word "cover.subtitle"}}</p>
+ <button id="about-toggle" type="button" aria-controls="about" aria-expanded="false">{{word "cover.about"}}</button>
+ <div id="about" inert><div class="about-content">
+ <div class="actions"><a id="download" class="button" download="SJTU-Annual-Report.html" href="/download">{{word "summary.download"}}</a>
+ <button id="export">{{word "summary.export"}}</button><a class="button" id="regenerate" href="/" data-origin="{{.Origin}}">{{word "summary.regenerate"}}</a></div>
+ <p>{{word "summary.credits"}} <a href="{{word "summary.project_url"}}" rel="noreferrer">{{word "summary.project_url"}}</a></p>
+ </div></div>
  </div><a class="hint" href="#year">{{word "cover.scroll_hint"}}<i></i></a></section>
 <section id="year" class="chapter page" aria-labelledby="year-title"><div class="wrap">
  <header><p class="eyebrow">{{word "nav.year"}}</p><h2 id="year-title">{{.YearIntro}}</h2></header>
@@ -29,7 +35,7 @@
  </div></div><div class="steps">{{range .Steps}}
  <article class="step" data-begin="{{.Begin}}" data-end="{{.End}}"><div><h3>{{.Label}}</h3><span class="sr">{{.Value}}</span>{{if not $.DayNote}}<p>{{.Line}}</p>{{end}}</div></article>
  {{end}}</div></div>
- <figure class="chart hourly">{{template "bars" .Hourly}}
+ <figure class="chart hourly"><figcaption class="eyebrow">{{word "day.hourly_title"}}</figcaption>{{template "bars" .Hourly}}
  <div class="hour-axis" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></figure>
 </div></section>
 <section id="place" class="chapter page" aria-labelledby="place-title"><div class="wrap">
@@ -90,8 +96,12 @@
    {{end}}{{end}}{{end}}
   </div>
  </div></div></div>
- <footer><div class="actions"><a id="download" class="button" download="SJTU-Annual-Report.html" href="/download">{{word "summary.download"}}</a>
- <button id="export">{{word "summary.export"}}</button><a class="button" id="regenerate" href="/" data-origin="{{.Origin}}">{{word "summary.regenerate"}}</a></div>
- <p>{{word "summary.credits"}} <a href="{{word "summary.project_url"}}" rel="noreferrer">{{word "summary.project_url"}}</a></p></footer></section>
+</section>
 </main><div hidden id="backup">{{.Backup}}</div>
-<script>{{js "shared"}}{{js "report"}}</script></body></html>
+<script>
+// Capture the offline report before the grain, charts and controls alter the DOM.
+if (location.protocol === "file:") {
+  const html = new Blob(["<!doctype html>", document.documentElement.outerHTML], {type:"text/html;charset=utf-8"});
+  document.getElementById("download").href = URL.createObjectURL(html);
+}
+{{js "shared"}}{{js "report"}}</script></body></html>

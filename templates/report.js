@@ -235,12 +235,19 @@ const fromStart =
   sessionStorage.getItem("annual-title-arrival");
 if (fromStart) sessionStorage.removeItem("annual-title-arrival");
 const cover = document.querySelector(".cover-group");
+const aboutToggle = document.getElementById("about-toggle");
+const about = document.getElementById("about");
+aboutToggle.addEventListener("click", () => {
+  about.inert = !about.inert;
+  aboutToggle.setAttribute("aria-expanded", String(!about.inert));
+});
 if (scrollY < innerHeight) {
   if (!motion.matches) root.classList.add("lighting-cover");
   drawBowl(cover.querySelector(".bowl"));
   if (!fromStart || !document.startViewTransition)
     appear(cover.querySelector("h1"), fromStart ? 0 : 1200);
   appear(cover.querySelector("p"), fromStart ? 80 : 1280);
+  appear(aboutToggle, fromStart ? 160 : 1360);
 }
 
 // Visible groups share an entry timeline. Jumping to another chapter releases
@@ -339,7 +346,6 @@ document.querySelector("#export").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 if (location.protocol === "file:") {
-  document.querySelector("#download").href = location.href.split("#")[0];
   const regen = document.querySelector("#regenerate");
   if (regen.dataset.origin) regen.href = regen.dataset.origin + "/";
   else {
