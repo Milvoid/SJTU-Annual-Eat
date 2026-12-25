@@ -49,7 +49,7 @@ func embeddedFonts() template.CSS {
 	for _, f := range []struct{ family, file, weight, license string }{
 		{"Chill Jinshu Song Pro", "chilljinshusong", "500", "ChillJinshuSong"},
 		{"Inter", "inter", "600", "Inter"},
-		{"Fraunces", "fraunces", "100 900", "Fraunces"},
+		{"Source Serif 4", "sourceserif4", "500", "SourceSerif4"},
 	} {
 		data, err := assets.ReadFile("assets/fonts/" + f.file + ".woff2")
 		if err != nil {

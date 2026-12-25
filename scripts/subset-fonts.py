@@ -70,5 +70,5 @@ if __name__ == "__main__":
     text += "班车食堂餐厅楼一二三四五六七八九十东西南北区校园交大闵行徐汇张江店超市咖啡面包便利服务中心学生教工窗口饮品小吃"
     characters = "".join(sorted(set(text + DIGITS + "，。！？：、·—（）「」")))
     subset("chilljinshusong", JINSHU_FILE, "bc1d938e727096f9a140046d988489e6816652b886a7fdca02f629445629baa5", characters)
-    subset("fraunces", "Fraunces[SOFT,WONK,opsz,wght].ttf", "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb", DIGITS)
+    subset("sourceserif4", "SourceSerif4[opsz,wght].ttf", "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b", DIGITS, ["wght=500", "opsz=48"])
     subset("inter", "Inter[opsz,wght].ttf", "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031", DIGITS, ["opsz=32", "wght=600"])

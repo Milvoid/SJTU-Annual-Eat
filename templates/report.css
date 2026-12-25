@@ -329,7 +329,8 @@
   background: var(--paper);
   border: 1px solid var(--rule);
   color: var(--day-ink);
-  font: 13px var(--body);
+  font-size: 13px;
+  line-height: normal;
 }
 .bar:first-child .tooltip {
   left: 0;

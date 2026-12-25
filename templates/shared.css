@@ -53,7 +53,7 @@
   );
   --rule: color-mix(in srgb, var(--ink) 12%, transparent);
   --heading: "Chill Jinshu Song Pro", "Songti SC", "STSong", serif;
-  --digits: "Fraunces", ui-serif, Georgia, serif;
+  --digits: "Source Serif 4", Georgia, serif;
   --body:
     "PingFang SC", "Microsoft YaHei UI", -apple-system, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
@@ -108,14 +108,10 @@ figcaption {
 .bar-index,
 .hour-axis,
 .peak-label,
+.tooltip,
 .ticks {
   font-family: var(--digits);
   font-weight: 500;
-  font-optical-sizing: none;
-  font-variation-settings:
-    "opsz" 144,
-    "SOFT" 100,
-    "WONK" 0;
   font-variant-numeric: lining-nums tabular-nums;
 }
 a {
