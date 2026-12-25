@@ -48,7 +48,8 @@ func asset(name string) string {
 func embeddedFonts() template.CSS {
 	var css strings.Builder
 	for _, f := range []struct{ family, file, weight, license string }{
-		{"Noto Serif SC", "noto", "600", "NotoSerifSC"},
+		{"Noto Sans SC", "notosanssc", "600", "NotoSansSC"},
+		{"Inter", "inter", "600", "Inter"},
 		{"Fraunces", "fraunces", "100 900", "Fraunces"},
 	} {
 		data, err := assets.ReadFile("assets/fonts/" + f.file + ".woff2")
@@ -128,7 +129,7 @@ type placeCard struct {
 	Frequent, Spent           bool
 }
 type moment struct{ Scene, Label, Date, Time, Name, Amount, Line string }
-type receiptRow struct{ Label, Value string }
+
 type reportView struct {
 	Origin, Backup                        string
 	Title, SummaryTitle                   string
@@ -141,7 +142,8 @@ type reportView struct {
 	Rows                                  []placeRow
 	Cards                                 []placeCard
 	Moments                               []moment
-	SummaryRows                           []receiptRow
+	PeakMonth, FirstMonth, FirstDay       int
+	MaxAmount, Earliest                   string
 	DateRange, PeakScene                  string
 }
 
@@ -180,12 +182,10 @@ func reportForSession(raw []byte, year int, origin, dates string) ([]byte, error
 		dates = reportDates(r.First, r.Last)
 	}
 	v.DateRange = dates
-	v.SummaryRows = []receiptRow{
-		{word("summary.labels.max"), "¥" + money(r.MaxMealAmount)},
-		{word("summary.labels.earliest"), r.Earliest.Format("15:04")},
-		{word("summary.labels.peak_month"), strconv.Itoa(r.PeakMonth) + " 月"},
-		{word("summary.labels.first"), r.First.Format("1月2日")},
-	}
+	v.MaxAmount = money(r.MaxMealAmount)
+	v.Earliest = r.Earliest.Format("15:04")
+	v.PeakMonth = r.PeakMonth
+	v.FirstMonth, v.FirstDay = int(r.First.Month()), r.First.Day()
 	var b bytes.Buffer
 	err = pages.ExecuteTemplate(&b, "report.html", v)
 	return b.Bytes(), err

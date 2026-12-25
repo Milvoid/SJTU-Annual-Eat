@@ -26,8 +26,7 @@ def title_text(obj, keys=()):
 def subset(name, upstream, checksum, characters, axes=None):
     source = CACHE / (name + ".ttf")
     if not source.exists() or hashlib.sha256(source.read_bytes()).hexdigest() != checksum:
-        folder = "notoserifsc" if name == "noto" else "fraunces"
-        url = f"https://raw.githubusercontent.com/google/fonts/{REVISION}/ofl/{folder}/{quote(upstream)}"
+        url = f"https://raw.githubusercontent.com/google/fonts/{REVISION}/ofl/{name}/{quote(upstream)}"
         with urlopen(url, timeout=90) as response:
             data = response.read()
         if hashlib.sha256(data).hexdigest() != checksum:
@@ -54,5 +53,6 @@ if __name__ == "__main__":
         for heading in re.findall(r"<h[1-3]\b[^>]*>(.*?)</h[1-3]>", page.read_text(), re.S):
             text += re.sub(r"{{.*?}}|<[^>]+>", "", heading)
     characters = "".join(sorted(set(text + DIGITS + "，。！？：、·—（）「」")))
-    subset("noto", "NotoSerifSC[wght].ttf", "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9", characters, ["wght=600"])
+    subset("notosanssc", "NotoSansSC[wght].ttf", "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da", characters, ["wght=600"])
     subset("fraunces", "Fraunces[SOFT,WONK,opsz,wght].ttf", "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb", DIGITS)
+    subset("inter", "Inter[opsz,wght].ttf", "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031", DIGITS, ["opsz=32", "wght=600"])

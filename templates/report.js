@@ -345,3 +345,34 @@ if (location.protocol === "file:") {
     regen.setAttribute("aria-disabled", "true");
   }
 } else keepAlive();
+
+// Keep each metric within its share of the tile, including unusually long amounts.
+const board = document.querySelector(".board");
+function fitBoardNumbers() {
+  for (const metric of board.querySelectorAll(".metric")) {
+    metric.style.fontSize = "";
+    const tile = metric.closest(".tile");
+    const limit = Math.min(.65 * tile.clientWidth, metric.parentElement.clientWidth);
+    if (metric.offsetWidth > limit && limit > 0) {
+      metric.style.fontSize = parseFloat(getComputedStyle(metric).fontSize) * limit / metric.offsetWidth + "px";
+    }
+  }
+}
+new ResizeObserver(fitBoardNumbers).observe(board);
+document.fonts.ready.then(fitBoardNumbers);
+
+new IntersectionObserver(([entry]) => {
+  for (const animation of board.getAnimations({ subtree: true })) animation.cancel();
+  if (!entry.isIntersecting || motion.matches) return;
+  const tiles = Array.from(board.children, tile => ({
+    tile,
+    distance: Math.hypot(tile.offsetLeft + tile.offsetWidth / 2 - board.clientWidth / 2,
+                         tile.offsetTop + tile.offsetHeight / 2 - board.clientHeight / 2),
+  }));
+  tiles.sort((a, b) => a.distance - b.distance).forEach(({tile}, index) => {
+    animateNode(tile, [
+      { opacity: 0, transform: "scale(.96)" },
+      { opacity: 1, transform: "scale(1)" },
+    ], {duration: 450, delay: 70 * index, easing: "ease-out", fill: "backwards"});
+  });
+}).observe(board);
