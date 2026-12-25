@@ -41,7 +41,7 @@ const dayScenes = [
   light[document.getElementById("day").dataset.peak],
 ];
 const desktopPoster = scene("lamp", 50, 23, 50, 23);
-desktopPoster.intensity = [36, 30];
+desktopPoster.intensity = [12, 10];
 desktopPoster.colors[0] = desktopPoster.colors[4] = rgb("poster-base");
 const phonePoster = {
   ...desktopPoster,
@@ -353,6 +353,16 @@ const board = document.querySelector(".board");
 function fitBoardText() {
   for (const name of board.querySelectorAll(".shop .merchant")) {
     name.classList.remove("long-name");
+    const caption = name.closest(".caption");
+    if (caption) {
+      caption.style.fontSize = "";
+      const width = caption.clientWidth;
+      const overflow = name.scrollWidth - name.clientWidth;
+      if (width && overflow > 0) {
+        const scale = Math.max(.85, width / (width + overflow + 2));
+        caption.style.fontSize = parseFloat(getComputedStyle(caption).fontSize) * scale + "px";
+      }
+    }
     if (name.scrollWidth > name.clientWidth) name.classList.add("long-name");
   }
   for (const metric of board.querySelectorAll(".metric")) {

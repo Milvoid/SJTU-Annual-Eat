@@ -56,32 +56,38 @@
 </div></section>
 <section id="summary" class="chapter" aria-labelledby="summary-title"><div class="poster"><div class="board-frame">
  <div class="board">
-  <div class="board-row overview">
-   <article class="tile total"><b class="metric {{if .Large}}compact{{end}}"><small>¥</small><em>{{.Total}}</em></b><span>{{word "summary.labels.total"}}</span></article>
-   {{range $i, $step := .Steps}}{{if lt $i 3}}
-   <article class="tile meal"><b class="metric"><em>{{$step.Value}}</em><small>次</small></b><span>{{$step.Label}}</span></article>{{end}}{{end}}
-   <div class="tile picture shuttle" aria-hidden="true">{{art "shuttle"}}</div>
-  </div>
-  <div class="board-row highlights">
-   <header class="tile centerpiece">{{art "supper"}}<h2 id="summary-title">{{.SummaryTitle}}</h2><time>{{.DateRange}}</time></header>
-   <div class="shops">
-    {{range .Cards}}
-    <article class="tile shop" data-metric="{{if and .Frequent .Spent}}merchant{{else if .Frequent}}frequent{{else}}spent{{end}}">
-     <strong class="merchant" title="{{.Name}}">{{.Name}}</strong>
-     <div class="shop-metrics">
-      {{if .Frequent}}<div><b class="metric"><em>{{.Count}}</em><small>次</small></b><span>{{word "summary.labels.frequent"}}</span></div>{{end}}
-      {{if .Spent}}<div><b class="metric"><small>¥</small><em>{{.Amount}}</em></b><span>{{word "summary.labels.spent"}}</span></div>{{end}}
-     </div>
-    </article>{{end}}
-   </div>
-   <article class="tile peak"><div class="month-bars" aria-hidden="true">{{range .Months}}<i class="{{if .Peak}}highest{{end}}" style="height:max(2px, {{.Percent}}%)"></i>{{end}}</div><b class="metric"><em>{{.PeakMonth}}</em><small>月</small></b><span>{{word "summary.labels.peak_month"}}</span></article>
-  </div>
-  <div class="board-row milestones">
-   <div class="tile picture ticket" aria-hidden="true">{{art "ticket"}}</div>
-   <article class="tile maximum"><b class="metric {{if largeMoney .MaxAmount}}compact{{end}}"><small>¥</small><em>{{.MaxAmount}}</em></b><span>{{word "summary.labels.max"}}</span></article>
-   <div class="tile picture clock" aria-hidden="true">{{art "clock"}}</div>
-   <article class="tile earliest"><b class="metric"><em>{{.Earliest}}</em></b><span>{{word "summary.labels.earliest"}}</span></article>
+  <div class="board-column left-panel">
+   {{range .Cards}}{{if .Frequent}}
+   <article class="tile picture shop favorite" data-metric="{{if .Spent}}merchant{{else}}frequent{{end}}">
+    {{if eq .Name "班车"}}{{art "shuttle"}}{{else}}{{art "tray"}}{{end}}
+    <div class="caption"><span>{{word "summary.labels.frequent"}} · </span><strong class="merchant" title="{{.Name}}">{{.Name}}</strong><span> · <b>{{.Count}}</b> 次{{if .Spent}} · <b>¥{{.Amount}}</b>{{end}}</span></div>
+   </article>{{end}}{{end}}
+   <article class="tile picture earliest">{{art "clock"}}<div class="caption">{{word "summary.labels.earliest"}} <b>{{.Earliest}}</b></div></article>
    <article class="tile first"><b class="metric"><em>{{.FirstMonth}}</em><small>月</small><em>{{.FirstDay}}</em><small>日</small></b><span>{{word "summary.labels.first"}}</span></article>
+  </div>
+  <div class="board-column middle-panel">
+   <div class="board-row overview">
+    <div class="tile picture map">{{art "campus-map"}}<span>{{word "nav.place"}}</span></div>
+    <article class="tile total"><b class="metric {{if .Large}}compact{{end}}"><small>¥</small><em>{{.Total}}</em></b><span>{{word "summary.labels.total"}}</span></article>
+   </div>
+   <header class="tile centerpiece">{{art "supper"}}<h2 id="summary-title">{{.SummaryTitle}}</h2><time>{{.DateRange}}</time></header>
+   <div class="board-row meals">
+    <div class="tile picture sunrise">{{art "sunrise"}}<span>{{word "nav.day"}}</span></div>
+    {{range $i, $step := .Steps}}{{if lt $i 3}}
+    <article class="tile meal"><b class="metric"><em>{{$step.Value}}</em><small>次</small></b><span>{{$step.Label}}</span></article>{{end}}{{end}}
+   </div>
+  </div>
+  <div class="board-column right-panel">
+   <article class="tile picture maximum">{{art "ticket"}}<div class="caption">{{word "summary.labels.max"}} <b>¥{{.MaxAmount}}</b></div></article>
+   <article class="tile peak"><div class="month-bars" aria-hidden="true">{{range .Months}}<i class="{{if .Peak}}highest{{end}}" style="height:max(2px, {{.Percent}}%)"></i>{{end}}</div><b class="metric"><em>{{.PeakMonth}}</em><small>月</small></b><span>{{word "summary.labels.peak_month"}}</span></article>
+   {{range .Cards}}{{if .Spent}}{{if .Frequent}}
+   <div class="tile picture year-card"><div class="calendar">{{art "calendar"}}<time>{{index (titleParts $.SummaryTitle) 0}}</time></div><span>{{word "nav.year"}}</span></div>
+   {{else}}
+   <article class="tile shop spent" data-metric="spent">
+    <strong class="merchant" title="{{.Name}}">{{.Name}}</strong>
+    <b class="metric"><small>¥</small><em>{{.Amount}}</em></b><span>{{word "summary.labels.spent"}}</span>
+   </article>
+   {{end}}{{end}}{{end}}
   </div>
  </div></div></div>
  <footer><div class="actions"><a id="download" class="button" download="SJTU-Annual-Report.html" href="/download">{{word "summary.download"}}</a>

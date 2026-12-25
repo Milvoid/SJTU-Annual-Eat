@@ -11,7 +11,6 @@
  <g class="key"><rect x="67" y="12" width="49" height="43" rx="7"/><rect class="key-flash" x="67" y="12" width="49" height="43" rx="7"/><text class="letter" x="91.5" y="34"></text></g></svg>{{end}}
 
 {{define "supper"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
- <path class="wash" d="M17 76C11 43 32 14 66 19Q112 9 129 50C148 88 117 124 76 126Q20 133 17 76Z"/>
  <path class="detail" d="M16 117q46 3 99-1m5-1 10-1"/>
  <path class="paper" d="M51 103l-1 11q18 4 42 0l-2-11"/>
  <path class="paper" d="M19 64Q23 104 64 109C104 114 119 87 123 61Q72 48 19 64Z"/>
@@ -23,7 +22,6 @@
 </svg>{{end}}
 
 {{define "shuttle"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
- <path class="wash" d="M12 68Q17 29 52 20C89 9 126 27 134 69Q141 116 98 124C53 134 4 116 12 68Z"/>
  <path class="detail" d="M7 108q28 1 48-1m12 0q33 1 65-2M6 84l10-1M9 74l5-1"/>
  <path class="paper" d="M21 89L23 48Q24 34 38 34L99 32Q111 33 116 43L127 70L128 93Q124 98 112 97L26 98Q18 97 21 89Z"/>
  <path class="shade" d="M33 44Q56 43 83 43L83 68L32 69Z M94 43L107 42Q112 47 119 68L95 68Z"/>
@@ -35,7 +33,6 @@
 </svg>{{end}}
 
 {{define "ticket"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
- <path class="wash" d="M10 61Q14 22 55 19C87 12 125 25 132 59Q147 110 100 124C51 138 6 120 10 61Z"/>
  <path class="shade" d="M23 37L91 14Q104 54 118 107L46 127Q35 82 23 37Z"/>
  <path class="paper" d="M34 18Q65 22 109 24L103 127L92 119L83 125L73 117L61 123L51 115L40 121L29 115Q34 60 34 18Z"/>
  <path class="fine" d="M48 36q20 2 44 2M47 48q9 1 18 1m15 1 12 1M46 60q11 1 23 1m10 1 11 1M45 71q13 2 21 1"/>
@@ -45,11 +42,47 @@
 </svg>{{end}}
 
 {{define "clock"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
- <path class="wash" d="M14 56Q30 9 84 17C125 21 145 67 126 100Q111 137 59 129C21 125 0 92 14 56Z"/>
  <path d="M43 110l-9 14m65-15 9 14M71 26l-1-12m-8 1 16-1"/>
  <path class="shade" d="M18 46Q7 24 31 17Q44 14 52 24Q32 34 18 46ZM92 22Q105 9 122 23Q132 32 125 45Q109 31 92 22Z"/>
  <path class="paper" d="M22 72C23 42 45 25 72 25C101 24 123 45 122 74C122 102 101 121 71 121C41 120 21 100 22 72Z"/>
  <path class="fine" d="M71 34v9M110 73h-8M71 111v-8M33 73l9-1"/>
  <path class="detail" d="M51 40l3 5M90 40l-3 5M104 55l-4 2M104 92l-5-3M90 105l-3-5M51 105l3-5M39 92l5-3M40 54l5 3"/>
  <path class="mark" d="M54 56Q64 66 71 74L96 61"/>
+</svg>{{end}}
+
+{{define "tray"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="shade" d="M21 62Q66 60 116 62L134 106Q136 113 127 114L16 116Q8 116 10 108Z"/>
+ <path class="paper" d="M24 68Q64 66 113 68L126 101Q76 104 18 103Z"/>
+ <path class="paper" d="M84 69Q86 46 101 47Q122 46 123 68Z"/>
+ <path d="M80 65Q99 67 126 64Q126 84 105 87Q84 87 80 65Z"/>
+ <path class="detail" d="M93 56l2-2m7 5 2-2m5-3 2 1"/>
+ <path class="paper" d="M24 63C26 48 86 47 88 63Q85 90 57 91Q31 92 24 63Z"/>
+ <path class="fine" d="M25 63Q54 77 87 62M35 74q3 6 10 8"/>
+ <path class="accent" d="M38 62C39 52 69 52 72 62Q57 68 38 62Z"/>
+ <path d="M36 43C42 35 32 34 38 25M52 41C59 33 46 28 55 17M68 42C74 34 65 32 70 24"/>
+ <path class="fine" d="M34 97l71-3m-65 6 69-2"/>
+</svg>{{end}}
+
+{{define "campus-map"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="paper" d="M19 52L51 39L91 51L122 40L132 107L94 121L52 109L12 122Z"/>
+ <path class="shade" d="M26 61l17-7-1 22-20 8ZM103 83l16-6 2 19-18 7Z"/>
+ <path class="fine" d="M51 40l1 69M92 56l2 64M19 96l32-13 15 5M80 96l14 4m-30 7 4-10"/>
+ <path class="detail" stroke-dasharray="4 6" d="M30 105Q40 87 54 95T80 85"/>
+ <path class="paper" d="M81 85C73 73 54 55 55 39C55 24 66 14 81 14C97 13 109 24 108 40Q108 55 81 85Z"/>
+ <path class="accent" d="M70 39C70 24 93 23 93 39C93 54 70 54 70 39Z"/>
+</svg>{{end}}
+
+{{define "sunrise"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="accent" d="M38 86C37 67 53 51 72 51C92 50 107 66 106 85Z"/>
+ <path d="M38 86C37 67 53 51 72 51C92 50 107 66 106 85M12 86Q71 84 132 86"/>
+ <path d="M71 15l1 18M39 25l9 14M15 51l14 8M105 25l-8 14M130 51l-14 8"/>
+ <path class="fine" d="M24 98q20-2 40-1m15 0q27 1 39-1M46 109q21-2 50 0m-38 11 24-1"/>
+</svg>{{end}}
+
+{{define "calendar"}}<svg class="sketch" viewBox="0 0 144 144" aria-hidden="true">
+ <path class="shade" d="M23 37Q74 33 117 36L124 123Q75 119 19 123Z"/>
+ <path class="paper" d="M20 28Q69 30 118 26L119 93L98 113Q57 113 17 115Z"/>
+ <path class="apricot" d="M21 30Q67 32 116 28L117 52Q74 54 21 53Z"/>
+ <path class="fine" d="M20 53Q75 55 118 52M98 113L97 93Q106 95 119 93"/>
+ <path d="M42 39L42 20Q42 12 48 14Q52 14 52 21L52 27M87 38L87 18Q88 11 94 13Q98 13 98 20L98 27"/>
 </svg>{{end}}
